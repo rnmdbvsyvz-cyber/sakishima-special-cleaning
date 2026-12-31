@@ -25,8 +25,7 @@ header{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 h1{font-size:17px;margin:0}
 header button{background:transparent;color:#fff;border-color:#ffffff66;min-height:36px;font-size:13px;white-space:nowrap}
-.prog{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px}
-.bar{flex:1;height:8px;background:#ffffff33;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#5ad08f}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;font-size:14px}
 nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
 nav div{max-width:900px;margin:auto;display:flex}
 nav button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;min-height:50px;font-weight:700;color:var(--sub);padding:4px}
@@ -56,10 +55,6 @@ h2{font-size:16px;margin:20px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font-weight:700;font-variant-numeric:tabular-nums;background:var(--okbg);border-color:#8fcfab}
 .chips button.d{background:var(--ng);border-color:var(--ng);color:#fff}
-.chk{display:grid;grid-template-columns:1fr 90px;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
-.chk input{text-align:center;font-weight:700;font-size:20px}.chk b{grid-column:1/-1}.chk b:empty{display:none}
-.chk.ok{border-color:var(--ok);background:var(--okbg)}.chk.ok b{color:var(--ok)}
-.chk.ng{border-color:var(--ng);background:var(--ngbg)}.chk.ng b{color:#8d0e13}
 .chips small{font-weight:400;opacity:.75;margin-right:4px}
 .chips button.q{background:#fff4d1;border-color:#c98a00}
 #odd .note{margin:10px 0 0}
@@ -115,7 +110,7 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 <body>
 <header><div class="hin">
  <div class="hrow"><h1>特別清掃 記録</h1><div><button id="bRound"></button> <button id="bSet">設定</button></div></div>
- <div class="prog"><span id="cnt"></span><div class="bar"><i id="barI"></i></div><span id="syncS" role="status"></span></div>
+ <div class="prog"><span id="cnt"></span><span id="syncS" role="status"></span></div>
 </div></header>
 <nav><div role="tablist">
  <button role="tab" data-p="pIn">入力</button><button role="tab" data-p="pSheet">一覧表</button><button role="tab" data-p="pHist">履歴</button>
@@ -129,7 +124,6 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
   <button class="go" id="go">記録する</button>
   <label class="auto"><input type="checkbox" id="auto">番号がそろったら自動で記録する</label>
   <h2 id="dayT"></h2>
-  <div class="chk" id="chk"><label for="pc">紙に書いてある部屋の数</label><input id="pc" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：12"><b id="chkM" role="status"></b></div>
   <div id="odd"></div>
   <p class="muted" id="ordT">入力した順です。紙と見比べてください。番号を押すと直せます。</p>
   <div class="chips" id="dayL"></div>
@@ -158,10 +152,10 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMon
 const today=()=>ymd(new Date()),md=s=>`${+s.slice(5,7)}/${+s.slice(8,10)}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let st=load('state',{records:{},rounds:{}}),dirty=load('dirty',{}),mine=load('mine',{}),rev=load('rev',0),cfg=load('cfg',null);
-let sel=load('sel',null),counts=load('counts',{}),auto=load('auto',true),last=null,staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
+let sel=load('sel',null),auto=load('auto',true),last=null,staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
 
 function save(){
- try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,counts,auto}))localStorage.setItem(P+k,JSON.stringify(v))}
+ try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,auto}))localStorage.setItem(P+k,JSON.stringify(v))}
  catch(e){alert('この端末に保存できませんでした。空き容量やプライベートブラウズの設定を確認してください。')}
 }
 // スタッフ用リンク（#s=...）から同期設定を読む
@@ -242,7 +236,7 @@ function alarm(room,list,force){
 function render(){
  const rd=ensureRound(),m=byRoom(),done=Object.keys(m).length,dups=Object.keys(m).filter(k=>m[k].length>1).sort((a,b)=>a-b);
  $('bRound').textContent=`${md(rd.start)}〜${md(rd.end)}`;$('bRound').setAttribute('aria-label','実施期間を変更');
- $('cnt').textContent=`${done} / ${ROOMS.size}室`;$('barI').style.width=done/ROOMS.size*100+'%';
+ $('cnt').textContent=`実施済み ${done}室`;
  const pend=Object.keys(dirty).length;
  $('syncS').textContent=!cfg?'この端末のみ':syncState==='err'?`未送信${pend||''}`:syncState==='key'?'合言葉エラー':syncState!=='ok'?'接続中…':pend?'同期中':'共有中';
  let n='';
@@ -257,15 +251,10 @@ function render(){
  if(page==='pHist'){const g={};recs().forEach(r=>(g[r.date]??=[]).push(r));
   $('hist').innerHTML=Object.keys(g).sort().reverse().map(d=>`<div class="day"><h3>${md(d)}　${new Set(g[d].map(r=>r.room)).size}室</h3><div class="chips">${chips(g[d].sort((a,b)=>a.room-b.room),m)}</div></div>`).join('')||'<p class="muted">この期間の記録はまだありません。</p>'}
 }
-const pkey=()=>sel+'|'+$('date').value+'|'+staff;
 const paper=()=>recs().filter(r=>r.date===$('date').value&&r.staff===staff).sort((a,b)=>a.at<b.at?-1:1);
-function check(){const L=paper(),n=+counts[pkey()]||0;return{L,n,d:n?L.length-n:0}}
 function drawPaper(m){
- const {L,n,d}=check(),day=$('date').value||today();
+ const L=paper(),day=$('date').value||today();
  $('dayT').textContent=staff?`この紙：${md(day)}　${staff}　${L.length}室`:'この紙の入力';
- if(document.activeElement!==$('pc'))$('pc').value=n||'';
- $('chk').className='chk'+(!n?'':d?' ng':' ok');
- $('chkM').textContent=!n?'':d===0?'✓ 紙の数と合っています':d<0?`あと${-d}室足りません（入力${L.length}室・紙${n}室）`:`⚠ ${d}室多いです（入力${L.length}室・紙${n}室）`;
  const f={};L.forEach(r=>{const k=Math.floor(r.room/100);f[k]=(f[k]||0)+1});
  const lone=Object.values(f).some(c=>c>=3)?L.filter(r=>f[Math.floor(r.room/100)]===1).map(r=>r.room):[];
  $('odd').innerHTML=lone.length?`<div class="note">1室だけ階が違います：<b>${lone.join('、')}</b><br>打ち間違いでないか、紙を確認してください。</div>`:'';
@@ -274,9 +263,6 @@ function drawPaper(m){
  $('names').innerHTML=[...new Set(Object.values(st.records).filter(r=>!r.deleted).map(r=>r.staff))].sort().map(v=>`<option value="${esc(v)}">`).join('');
 }
 function nextPaper(){
- const {L,n,d}=check();
- if(L.length&&!n&&!confirm('紙の部屋の数がまだ入っていません。数を確かめずに次の紙へ進みますか？'))return;
- if(d&&!confirm(`紙の数と合っていません（入力${L.length}室・紙${n}室）。このまま次の紙へ進みますか？`))return;
  staff='';buf='';last=null;$('staff').value='';save();render();scrollTo(0,0);$('staff').focus();
 }
 const chips=(L,m)=>L.map(r=>`<button data-room="${r.room}" class="${m[r.room].length>1?'d':''}">${m[r.room].length>1?'⚠ ':''}${r.room}</button>`).join('');
@@ -379,7 +365,7 @@ $('room').oninput=e=>{if(!e.isComposing)typed()};$('room').addEventListener('com
 $('room').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
 $('go').onpointerdown=e=>e.preventDefault();$('undo').onclick=undoLast;$('auto').checked=auto;$('auto').onchange=e=>{auto=e.target.checked;save()};
 $('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').oninput=e=>{staff=e.target.value.trim();save();render()};
-$('pc').oninput=e=>{const v=digits(e.target.value);e.target.value=v;if(+v)counts[pkey()]=+v;else delete counts[pkey()];save();render()};$('bNext').onclick=nextPaper;
+$('bNext').onclick=nextPaper;
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
 document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
 $('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
