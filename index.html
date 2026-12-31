@@ -223,7 +223,7 @@ function render(){
  $('bRound').textContent=`${md(rd.start)}〜${md(rd.end)}`;$('bRound').setAttribute('aria-label','実施期間を変更');
  $('cnt').textContent=`${done} / ${ROOMS.size}室`;$('barI').style.width=done/ROOMS.size*100+'%';
  const pend=Object.keys(dirty).length;
- $('syncS').textContent=!cfg?'この端末のみ':syncState==='err'?`未送信${pend||''}`:syncState==='key'?'合言葉エラー':pend||busy&&!rev?'同期中':'共有中';
+ $('syncS').textContent=!cfg?'この端末のみ':syncState==='err'?`未送信${pend||''}`:syncState==='key'?'合言葉エラー':syncState!=='ok'?'接続中…':pend?'同期中':'共有中';
  let n='';
  if(dups.length)n+=`<div class="note red">⚠ ダブりが${dups.length}室あります：${dups.join('、')}</div>`;
  if(today()>rd.end)n+=`<div class="note">この期間は終了しています。<br><button data-new>新しい期間を始める</button></div>`;
