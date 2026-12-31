@@ -84,7 +84,7 @@ h2{font-size:16px;margin:20px 0 8px}
 .grid .top{height:6.5mm;font-size:2.7mm}
 .grid .n{color:#000;cursor:pointer;font-size:2.75mm;font-weight:500;font-family:"Helvetica Neue",Arial,Roboto,sans-serif}
 .grid td[rowspan]{font-size:3mm;font-weight:600}
-.grid .v{font-size:3.1mm;font-weight:700;cursor:pointer;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.grid .v{font-size:2.6mm;font-weight:700;cursor:pointer;font-family:"Helvetica Neue",Arial,Roboto,sans-serif}
 .grid .done{background:#8fdcae}
 .grid .dup{background:#e02027;color:#fff;font-weight:700}
 .grid .v.dup{font-size:2.2mm;line-height:1}
@@ -100,6 +100,7 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(430px,calc(100vw - 24p
 dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 10px;font-size:19px}
 dialog .f{margin-bottom:10px}
+.em{color:#8d0e13;font-weight:700;margin:0}.em:empty{display:none}
 dialog .b{display:grid;gap:8px;margin-top:14px}
 dialog .p{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
 .danger{color:var(--ng);border-color:var(--ng)}
@@ -142,22 +143,22 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
   <label class="auto"><input type="checkbox" id="auto">番号がそろったら自動で記録する</label></div>
   <h2 id="dayT"></h2>
   <div id="odd"></div>
-  <p class="muted" id="ordT">入力した順です。紙と見比べてください。番号を押すと直せます。</p>
+  <p class="muted" id="ordT">入力した順です。紙と見比べてください。番号を押すと、部屋番号・日付・清掃した人を直せます。</p>
   <div class="chips" id="dayL"></div>
   <button class="next" id="bNext">次の紙へ</button><datalist id="names"></datalist>
  </div></section>
  <section id="pSheet" hidden>
   <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bZoom">拡大</button>
    <span class="lg"><i style="background:#8fdcae"></i>実施済み</span><span class="lg"><i style="background:#e02027"></i>ダブり</span><span class="lg"><i style="background:#fff"></i>未実施</span></div>
-  <p class="muted hint" id="hint">表を押すと、その場所が大きくなります。</p><div class="wrap" id="wrap"><div id="sheet"></div></div>
+  <p class="muted hint" id="hint">表を押すと、その場所が大きくなります。大きくしてから部屋を押すと、記録を直せます。</p><div class="wrap" id="wrap"><div id="sheet"></div></div>
  </section>
- <section id="pHist" hidden><div class="tools"><button id="bCsv">CSVで保存</button></div><div id="hist"></div></section>
+ <section id="pHist" hidden><div class="tools"><button id="bCsv">CSVで保存</button></div><p class="muted hint">番号を押すと、記録を直せます。</p><div id="hist"></div></section>
 </main>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"></dialog>
 <script>
 'use strict';
-const VERSION='2027-01-01-7';
+const VERSION='2027-01-01-8';
 const HOTEL='リブマックスさきしまコスモタワーホテル';
 // 階ごとの部屋数。10〜17FはPDF、7〜9Fはスプレッドシートの各階タブに基づく
 const FLOORS=[[17,11],[16,36],[15,36],[14,36],[13,36],[12,36],[11,36],[10,36],[9,36],[8,28],[7,36]];
@@ -343,22 +344,37 @@ function drawSheet(rd,m,done){
  <table class="items"><tr><td>③-1</td><td>客室メンテナンス清掃【年8回】</td></tr>${ITEMS.map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td></tr>`).join('')}</table>`;
  fit();
 }
-function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-8,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(1.4/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('hint').hidden=big||parseFloat(s.style.zoom)>=.8;$('bZoom').textContent=big?'全体を表示':'拡大'}
+function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-8,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(0.8/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('hint').hidden=big||parseFloat(s.style.zoom)>=.8;$('bZoom').textContent=big?'全体を表示':'拡大'}
 function go(p){page=p;for(const x of['pIn','pSheet','pHist'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));render()}
 let tt;function toast(t,b,f){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>`;if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{e.hidden=true;f()};e.append(x)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,b?6000:3500)}
 function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(f&&f(b.dataset.a,d)===false)return;if(d.innerHTML===h||d.contains(b))d.close()});d.showModal()}
 function roomInfo(room){
  const a=byRoom()[room];
  if(!a){go('pIn');scrollTo(0,0);if(bulk){$('many').value=($('many').value.trim()+' '+room+' ').trimStart();drawBulk()}else{$('room').value=room;buf=String(room);drawEntry()}return}
- dlg(`<h2>${a.length>1?'⚠ ダブり　':''}${esc(room)}</h2>${a.map(r=>`<div class="hrow f"><span>${md(r.date)}　${esc(r.staff)}</span><span><button data-a="fix:${esc(r.id)}">番号を直す</button> <button class="danger" data-a="${esc(r.id)}">消す</button></span></div>`).join('')}<div class="b"><button data-a="x">閉じる</button></div>`,
- id=>{if(id.startsWith('fix:'))return fixRoom(st.records[id.slice(4)]);const r=st.records[id];if(!r)return;if(!confirm(`${room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync()});
+ if(a.length===1)return editRec(a[0].id);
+ dlg(`<h2>⚠ ダブり　${esc(room)}</h2><p class="muted">直す記録を選んでください。</p><div class="b">${a.map(r=>`<button data-a="${esc(r.id)}">${md(r.date)}　${esc(r.staff)}　を直す・消す</button>`).join('')}<button data-a="x">閉じる</button></div>`,
+ id=>{if(!st.records[id])return;editRec(id);return false});
 }
-function fixRoom(r){
- const v=(prompt(`${r.room} の正しい部屋番号を入れてください`,r.room)||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();
- if(!v||v===r.room)return false;
- if(!ROOMS.has(v)){alert(`${v} という部屋はありません`);return false}
- const a=byRoom()[v];if(a&&!confirm(`⚠ ダブり：${v} は ${a.map(x=>md(x.date)+' '+x.staff).join('、')} が実施済みです。それでも直しますか？`))return false;
- const o=r.room;r.room=v;put('records',r);render();sync();toast(`${o} を ${v} に直しました`);
+// 記録したあとの修正（部屋番号・日付・清掃した人）
+function editRec(id){
+ const o=st.records[id];if(!o||o.deleted)return;
+ dlg(`<h2>記録を直す</h2>
+ <div class="f"><label>部屋番号<input id="eR" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(o.room)}"></label></div>
+ <div class="meta"><label>日付<input id="eD" type="date" max="${today()}" value="${esc(o.date)}"></label><label>清掃した人<input id="eS" list="names" maxlength="20" autocomplete="off" value="${esc(o.staff)}"></label></div>
+ <p id="eM" class="em" role="status"></p>
+ <div class="b"><button class="p" data-a="ok">直して保存</button><button class="danger" data-a="del">この記録を消す</button><button data-a="x">やめる</button></div>`,
+ a=>{
+  const r=st.records[id];if(a==='x'||!r)return;
+  if(a==='del'){if(!confirm(`${r.room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync();toast(`${r.room} の記録を消しました`);return}
+  const room=digits($('eR').value),date=$('eD').value,who=$('eS').value.trim();
+  if(!ROOMS.has(room)||!date||date>today()||!who){look();if(!$('eM').textContent)$('eM').textContent=!who?'清掃した人を入れてください':'日付を確認してください（未来の日付は使えません）';return false}
+  if(room===r.room&&date===r.date&&who===r.staff)return;
+  if(others(room).length&&room!==r.room&&!confirm(`⚠ ${room} はダブりになります。このまま保存しますか？`))return false;
+  Object.assign(r,{room,date,staff:who});put('records',r);render();sync();toast(`${room} の記録を直しました`)});
+ const others=v=>recs().filter(q=>q.room===v&&q.id!==id);
+ const look=()=>{const v=digits($('eR').value),d=others(v);
+  $('eM').textContent=v.length>=3&&!ROOMS.has(v)||!v?'この部屋番号はありません':d.length?`⚠ ダブり：${d.map(q=>md(q.date)+' '+q.staff).join('、')} 実施済み`:''};
+ ['eR','eD','eS'].forEach(k=>$(k).oninput=look);look();
 }
 async function share(){
  const url=staffLink();
