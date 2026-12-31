@@ -44,6 +44,13 @@ input,textarea{width:100%;min-height:46px;border:1px solid #aab6c1;border-radius
 .disp:focus-within{border-color:#3c8dde}#room:focus-visible{outline:0}
 .disp.dup label{color:#fff}
 .disp .msg{font-weight:700;font-size:16px;min-height:44px;display:flex;justify-content:center;align-items:center;gap:10px}
+.seg{display:flex;margin-bottom:10px}.seg button{flex:1;border-radius:0;font-weight:700;border:2px solid var(--navy);color:var(--navy)}
+.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0;border-left:0}.seg [aria-pressed=true]{background:var(--navy);color:#fff}
+#many{font-size:24px;font-weight:700;line-height:1.4;margin-bottom:8px;font-variant-numeric:tabular-nums}
+#pre span{padding:4px 10px;border-radius:8px;font-weight:700;background:var(--okbg);border:1px solid #8fcfab}
+#pre .d{background:var(--ng);color:#fff}#pre .x{background:#fff4d1;border-color:#c98a00}
+#preM{margin:8px 0;font-weight:700;font-size:14px;color:#8d0e13;white-space:pre-line}#preM:empty{display:none}#goD{margin-top:8px}
+#bulk .msg{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:8px}
 .auto{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.auto input{width:22px;height:22px;min-height:0}
 .disp.ok{border-color:var(--ok);background:var(--okbg)}.disp.ok .msg{color:var(--ok)}
 .disp.dup{border-color:var(--ng);background:var(--ng);color:#fff}
@@ -65,12 +72,18 @@ h2{font-size:16px;margin:20px 0 8px}
 .day{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .day h3{margin:0 0 8px;font-size:15px}
 .wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;-webkit-overflow-scrolling:touch}
+.fl{background:#fff;border:2px solid #44525f;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.fl h3{margin:0;padding:6px 10px;background:var(--navy);color:#fff;font-size:15px;display:flex;justify-content:space-between}
+.fl div{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#6b7884}
+.fl button{border:0;border-radius:0;background:#fff;min-height:50px;padding:2px 0;font-size:15px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.fl button small{display:block;font-size:12px;min-height:15px}
+.fl .done{background:#a9e2bf}.fl .dup{background:#c4161c;color:#fff}.fl i{background:#fff}
 /* 用紙 */
 #sheet{width:198mm;color:#000;font-size:2.3mm;line-height:1.15;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 #sheet h4{text-align:center;font-size:4mm;font-weight:500;margin:0 0 1.5mm}
 .cols{display:flex;gap:3mm}
 #sheet table{border-collapse:collapse;table-layout:fixed}
-#sheet td,#sheet th{border:.25mm solid #000;text-align:center;padding:0;font-weight:400;overflow:hidden}
+#sheet td,#sheet th{border:var(--bw,.25mm) solid #000;text-align:center;padding:0;font-weight:400;overflow:hidden}
 .grid{width:154mm}.grid tr{height:5.25mm}
 .grid .top{height:6.5mm;font-size:2.7mm}
 .grid .n{color:#222;cursor:pointer}
@@ -80,8 +93,8 @@ h2{font-size:16px;margin:20px 0 8px}
 .grid .v.dup{font-size:1.85mm;line-height:1}
 .side{width:41mm;display:flex;flex-direction:column;justify-content:space-between}
 .side table{width:100%}.wk tr{height:6.4mm}.fin td{background:#ffefc6}
-.msgbox{border:.25mm solid #000;height:85mm;display:flex;flex-direction:column}
-.msgbox b{background:#dfeeda;border-bottom:.25mm solid #000;text-align:center;font-weight:400;padding:1.4mm;font-size:2.8mm}
+.msgbox{border:var(--bw,.25mm) solid #000;height:85mm;display:flex;flex-direction:column}
+.msgbox b{background:#dfeeda;border-bottom:var(--bw,.25mm) solid #000;text-align:center;font-weight:400;padding:1.4mm;font-size:2.8mm}
 .msgbox p{margin:0;padding:2mm;white-space:pre-wrap;overflow-wrap:anywhere;font-size:2.8mm;line-height:1.5;flex:1;overflow:hidden;cursor:pointer}
 .tot td{height:9mm;font-size:2.8mm}
 .items{width:198mm;margin-top:3mm}.items td{height:4.4mm;text-align:left!important;padding:0 1mm!important;font-size:2.6mm}
@@ -103,7 +116,7 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 @media print{
  body{background:#fff}header,nav,.tools,.note,#toast,dialog,#pIn,#pHist{display:none!important}
  #pSheet{display:block!important}main{max-width:none;padding:0;margin:0}.wrap{border:0;padding:0;overflow:visible}
- #sheet{zoom:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #sheet{zoom:1!important;--bw:.25mm!important}#big{display:none!important}#wrap{display:block!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -119,10 +132,16 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
  <div id="notes"></div>
  <section id="pIn"><div class="entry">
   <div class="meta"><label>紙の日付<input type="date" id="date"></label><label>清掃した人<input id="staff" list="names" maxlength="20" autocomplete="off" placeholder="例：山田"></label></div>
-  <div class="disp" id="disp"><label for="room">部屋番号</label><input id="room" type="tel" inputmode="numeric" enterkeyhint="done" maxlength="4" autocomplete="off" placeholder="ここを押して入力">
+  <div class="seg" role="group" aria-label="入力のしかた"><button id="mB">まとめて</button><button id="mS">1室ずつ</button></div>
+  <div id="bulk"><label for="many">部屋番号（続けて打つと自動で区切ります）</label>
+   <textarea id="many" rows="3" inputmode="numeric" autocomplete="off" placeholder="例：1201 1202 705"></textarea>
+   <div class="chips" id="pre"></div><p id="preM" role="status"></p>
+   <button class="go" id="goB">まとめて記録する</button><button class="go dup" id="goD" hidden></button>
+   <div class="msg"><span id="msgB" role="status"></span><button id="undoB" hidden>取り消す</button></div></div>
+  <div id="single"><div class="disp" id="disp"><label for="room">部屋番号</label><input id="room" type="tel" inputmode="numeric" enterkeyhint="done" maxlength="4" autocomplete="off" placeholder="ここを押して入力">
    <div class="msg"><span id="msg" role="status"></span><button id="undo" hidden>取り消す</button></div></div>
   <button class="go" id="go">記録する</button>
-  <label class="auto"><input type="checkbox" id="auto">番号がそろったら自動で記録する</label>
+  <label class="auto"><input type="checkbox" id="auto">番号がそろったら自動で記録する</label></div>
   <h2 id="dayT"></h2>
   <div id="odd"></div>
   <p class="muted" id="ordT">入力した順です。紙と見比べてください。番号を押すと直せます。</p>
@@ -130,9 +149,9 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
   <button class="next" id="bNext">次の紙へ</button><datalist id="names"></datalist>
  </div></section>
  <section id="pSheet" hidden>
-  <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bZoom">拡大</button>
+  <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bView"></button><button id="bZoom">拡大</button>
    <span class="lg"><i style="background:#c4ecd2"></i>実施済み</span><span class="lg"><i style="background:#e02027"></i>ダブり</span><span class="lg"><i style="background:#fff"></i>未実施</span></div>
-  <div class="wrap" id="wrap"><div id="sheet"></div></div>
+  <div id="big"></div><div class="wrap" id="wrap"><div id="sheet"></div></div>
  </section>
  <section id="pHist" hidden><div class="tools"><button id="bCsv">CSVで保存</button></div><div id="hist"></div></section>
 </main>
@@ -152,10 +171,10 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMon
 const today=()=>ymd(new Date()),md=s=>`${+s.slice(5,7)}/${+s.slice(8,10)}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let st=load('state',{records:{},rounds:{}}),dirty=load('dirty',{}),mine=load('mine',{}),rev=load('rev',0),cfg=load('cfg',null);
-let sel=load('sel',null),auto=load('auto',true),last=null,staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
+let sel=load('sel',null),auto=load('auto',true),last=null,bulk=load('bulk',true),view=load('view',null),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
 
 function save(){
- try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,auto}))localStorage.setItem(P+k,JSON.stringify(v))}
+ try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,auto,bulk,view}))localStorage.setItem(P+k,JSON.stringify(v))}
  catch(e){alert('この端末に保存できませんでした。空き容量やプライベートブラウズの設定を確認してください。')}
 }
 // スタッフ用リンク（#s=...）から同期設定を読む
@@ -193,32 +212,71 @@ function judge(){
 function drawEntry(){
  const j=judge(),d=$('disp');d.className='disp '+(j.k==='ok'||j.k==='dup'||j.k==='bad'?j.k:'');
  if($('room').value!==buf)$('room').value=buf;
- $('msg').textContent={empty:last?`✓ ${last.room} を記録しました`:'',typing:'',ok:'✓ まだ実施していません',bad:'この部屋番号はありません',dup:''}[j.k]||(j.a?`⚠ ダブり！ ${j.a.map(r=>md(r.date)+' '+r.staff).join('、')} 実施済み`:'');
+ $('msg').textContent={empty:last?`✓ ${last.label} を記録しました`:'',typing:'',ok:'✓ まだ実施していません',bad:'この部屋番号はありません',dup:''}[j.k]||(j.a?`⚠ ダブり！ ${j.a.map(r=>md(r.date)+' '+r.staff).join('、')} 実施済み`:'');
  $('go').disabled=!(j.k==='ok'||j.k==='dup');$('go').className='go'+(j.k==='dup'?' dup':'');$('go').textContent=j.k==='dup'?'ダブりを確認':'記録する';$('undo').hidden=!(j.k==='empty'&&last);
 }
-const digits=v=>v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'');
+const half=v=>v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)),digits=v=>half(v).replace(/\D/g,'');
 function typed(){
  const old=buf;buf=digits($('room').value).slice(0,4);drawEntry();if(buf===old)return;
  const k=judge().k;if(auto&&(k==='ok'||k==='dup'))submit();else if(k==='dup')buzz(true);
 }
-function undoLast(){const x=last;if(!x)return;last=null;x.deleted=true;put('records',x);render();sync();toast(`${x.room} を取り消しました`);$('room').focus()}
+function undoLast(){const x=last;if(!x)return;last=null;x.xs.forEach(q=>{q=st.records[q.id];q.deleted=true;put('records',q)});render();sync();toast(`${x.label} を取り消しました`);$(bulk?'many':'room').focus()}
 let ac;function buzz(ng){
  try{navigator.vibrate?.(ng?[200,80,200]:40)}catch{}
  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();[0,ng?.22:null].forEach(t=>{if(t===null)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ng?330:880;o.type=ng?'square':'sine';g.gain.value=.08;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+(ng?.16:.08))})}catch{}
 }
 function submit(){
  const j=judge();if(j.k!=='ok'&&j.k!=='dup')return;
- staff=$('staff').value.trim();if(!staff){toast('先に「清掃した人」を入力してください');$('staff').focus();return}
- const date=$('date').value;if(!date){toast('清掃した日を選んでください');return}
- if(date>today()){toast('未来の日付は記録できません');return}
+ const date=ready();if(!date)return;
  if(j.k==='dup')return alarm(buf,j.a,()=>record(buf,date));
  record(buf,date);
 }
-function record(room,date){
+// 続けて打った数字も部屋番号に区切る（7〜9Fは3桁、10F以上は4桁）
+function split(t){
+ const out=[];
+ for(let w of half(t).split(/\D+/))while(w){const n=ROOMS.has(w)?w.length:/^[789]/.test(w)?3:4;out.push(w.slice(0,n));w=w.slice(n)}
+ return out;
+}
+function plan(){
+ const m=byRoom(),seen=new Set();
+ return split($('many').value).map(v=>{
+  if(!ROOMS.has(v))return{v,k:'x'};
+  if(m[v])return{v,k:'d',t:m[v].map(q=>md(q.date)+' '+q.staff).join('、')+' 実施済み'};
+  if(seen.has(v))return{v,k:'d',t:'今の入力の中で2回目'};
+  seen.add(v);return{v,k:'ok'}});
+}
+function drawBulk(){
+ $('bulk').hidden=!bulk;$('single').hidden=bulk;$('mB').setAttribute('aria-pressed',bulk);$('mS').setAttribute('aria-pressed',!bulk);
+ const L=plan(),ok=L.filter(q=>q.k==='ok').length,d=L.filter(q=>q.k==='d'),x=L.filter(q=>q.k==='x');
+ $('pre').innerHTML=L.map(q=>`<span class="${q.k}">${q.k==='d'?'⚠ ':q.k==='x'?'？ ':'✓ '}${q.v}</span>`).join('');
+ $('preM').textContent=[...d.map(q=>`⚠ ダブり ${q.v}：${q.t}`),...(x.length?[`？ この部屋番号はありません：${x.map(q=>q.v).join('、')}`]:[])].join('\n');
+ $('goB').disabled=!ok;$('goB').textContent=ok?`${ok}室をまとめて記録する`:'まとめて記録する';
+ $('goD').hidden=!!ok||!d.length;$('goD').textContent=`ダブりのまま${d.length}件を記録する`;
+ $('msgB').textContent=last?`✓ ${last.label} を記録しました`:'';$('undoB').hidden=!last;
+}
+function submitBulk(kind){
+ const L=plan(),go=L.filter(q=>q.k===kind);if(!go.length)return;
+ const date=ready();if(!date)return;
+ if(kind==='d'&&!confirm(`ダブりのまま記録しますか？\n${go.map(q=>q.v).join('、')}`))return;
+ const xs=go.map((q,i)=>make(q.v,date,i)),rest=L.filter(q=>q.k!==kind);
+ last={label:xs.length>1?xs.length+'室':xs[0].room,xs};
+ $('many').value=rest.length?rest.map(q=>q.v).join(' ')+' ':'';
+ render();buzz(rest.some(q=>q.k==='d'));sync();$('many').focus();
+}
+function ready(){
+ staff=$('staff').value.trim();if(!staff){toast('先に「清掃した人」を入力してください');$('staff').focus();return}
+ const date=$('date').value;if(!date){toast('紙の日付を選んでください');return}
+ if(date>today()){toast('未来の日付は記録できません');return}
+ return date;
+}
+function make(room,date,i=0){
  const r=st.rounds[sel];if(r.auto)put('rounds',r);
- const x={id:uid(),round:sel,room,date,staff,at:new Date().toISOString(),deleted:false};
- mine[x.id]=1;put('records',x);buf='';render();buzz(false);
- last=x;drawEntry();$('room').focus();
+ const x={id:uid(),round:sel,room,date,staff,at:new Date(Date.now()+i).toISOString(),deleted:false};
+ mine[x.id]=1;put('records',x);return x;
+}
+function record(room,date){
+ const x=make(room,date);buf='';render();buzz(false);
+ last={label:room,xs:[x]};render();$('room').focus();
  sync();
 }
 function why(list){
@@ -230,7 +288,7 @@ function alarm(room,list,force){
  buzz(true);
  dlg(`<h2>⚠ ダブり</h2><div class="r">${esc(room)}</div><div class="who">${list.map(r=>`${md(r.date)}　${esc(r.staff)}`).join('<br>')}<br>実施済みです</div>${force?`<p>${why(list)}</p>`:'<p>ほかの責任者の入力と重なりました。紙を確認してください。</p>'}
  <div class="b"><button data-a="no" autofocus>${force?'記録しない':'閉じる'}</button>${force?'<button class="weak" data-a="yes">ダブりのまま記録する</button>':''}</div>`,
- a=>{if(a==='yes')force();else{if(force){buf='';last=null}render()}if(page==='pIn')setTimeout(()=>$('room').focus(),0)},'alarm');
+ a=>{if(a==='yes')force();else{if(force){buf='';last=null}render()}if(page==='pIn')setTimeout(()=>$(bulk?'many':'room').focus(),0)},'alarm');
 }
 // ---- 表示 ----
 function render(){
@@ -245,7 +303,7 @@ function render(){
  if(syncState==='err'&&cfg)n+='<div class="note">通信できていません。記録はこの端末に保存済みで、つながると自動で送信します。</div>';
  if(syncState==='key'&&cfg)n+='<div class="note red">共有の合言葉が違います。管理者から新しいリンクを受け取ってください。</div>';
  $('notes').innerHTML=n;const nb=$('notes').querySelector('[data-new]');if(nb)nb.onclick=()=>roundForm();
- drawEntry();
+ drawEntry();drawBulk();
  drawPaper(m);
  if(page==='pSheet')drawSheet(rd,m,done);
  if(page==='pHist'){const g={};recs().forEach(r=>(g[r.date]??=[]).push(r));
@@ -263,6 +321,8 @@ function drawPaper(m){
  $('names').innerHTML=[...new Set(Object.values(st.records).filter(r=>!r.deleted).map(r=>r.staff))].sort().map(v=>`<option value="${esc(v)}">`).join('');
 }
 function nextPaper(){
+ if(bulk&&$('many').value.trim()&&!confirm('まだ記録していない番号があります。消して次の紙へ進みますか？'))return;
+ $('many').value='';
  staff='';buf='';last=null;$('staff').value='';save();render();scrollTo(0,0);$('staff').focus();
 }
 const chips=(L,m)=>L.map(r=>`<button data-room="${r.room}" class="${m[r.room].length>1?'d':''}">${m[r.room].length>1?'⚠ ':''}${r.room}</button>`).join('');
@@ -283,15 +343,22 @@ function drawSheet(rd,m,done){
  $('sheet').innerHTML=`<h4>${HOTEL}</h4><div class="cols"><table class="grid">${g}</table><div class="side"><div><table class="wk"><tr style="height:13mm"><td></td><td>責任者</td><td>部屋数</td><td>ホテル<br>確認印</td></tr>${wk}</table>※週1回確認</div>
  <div class="msgbox"><b>伝達事項</b><p data-memo>${esc(rd.memo)}</p></div><table class="tot"><tr><td>合計部屋数</td><td style="background:#ffefc6">${ROOMS.size}部屋</td></tr><tr><td>実施済み</td><td>${done}部屋</td></tr></table></div></div>
  <table class="items"><tr><td>③-1</td><td>客室メンテナンス清掃【年8回】</td></tr>${ITEMS.map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td></tr>`).join('')}</table>`;
- fit();
+ drawBig(m);fit();
 }
-function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-16,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);$('bZoom').textContent=big?'全体を表示':'拡大'}
+function drawBig(m){
+ $('big').innerHTML=FLOORS.map(([f,n])=>{let h='',k=0;
+  for(let i=1;i<=n;i++){const r=f*100+i,a=m[r];if(a)k++;h+=`<button data-room="${r}" class="${a?a.length>1?'dup':'done':''}">${r}<small>${a&&a.length>1?'⚠':''}${a?[...new Set(a.map(q=>md(q.date)))].join('・'):''}</small></button>`}
+  for(let i=n;i%6;i++)h+='<i></i>';
+  return`<section class="fl"><h3><span>${f}F</span><span>済 ${k}室</span></h3><div>${h}</div></section>`}).join('');
+}
+const phone=()=>(view??(innerWidth<700?'big':'sheet'))==='big';
+function fit(){const p=phone();$('big').hidden=!p;$('wrap').hidden=p;$('bZoom').hidden=p;$('bView').textContent=p?'用紙の形で見る':'大きい表で見る';if(p)return;const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-16,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(1/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('bZoom').textContent=big?'全体を表示':'拡大'}
 function go(p){page=p;for(const x of['pIn','pSheet','pHist'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));render()}
 let tt;function toast(t,b,f){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>`;if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{e.hidden=true;f()};e.append(x)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,b?6000:3500)}
 function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(f&&f(b.dataset.a,d)===false)return;if(d.innerHTML===h||d.contains(b))d.close()});d.showModal()}
 function roomInfo(room){
  const a=byRoom()[room];
- if(!a){go('pIn');scrollTo(0,0);$('room').value=room;buf=String(room);drawEntry();return}
+ if(!a){go('pIn');scrollTo(0,0);if(bulk){$('many').value=($('many').value.trim()+' '+room+' ').trimStart();drawBulk()}else{$('room').value=room;buf=String(room);drawEntry()}return}
  dlg(`<h2>${a.length>1?'⚠ ダブり　':''}${esc(room)}</h2>${a.map(r=>`<div class="hrow f"><span>${md(r.date)}　${esc(r.staff)}</span><span><button data-a="fix:${esc(r.id)}">番号を直す</button> <button class="danger" data-a="${esc(r.id)}">消す</button></span></div>`).join('')}<div class="b"><button data-a="x">閉じる</button></div>`,
  id=>{if(id.startsWith('fix:'))return fixRoom(st.records[id.slice(4)]);const r=st.records[id];if(!r)return;if(!confirm(`${room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync()});
 }
@@ -363,12 +430,16 @@ function csv(){
 // ---- 起動 ----
 $('room').oninput=e=>{if(!e.isComposing)typed()};$('room').addEventListener('compositionend',typed);
 $('room').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
-$('go').onpointerdown=e=>e.preventDefault();$('undo').onclick=undoLast;$('auto').checked=auto;$('auto').onchange=e=>{auto=e.target.checked;save()};
+$('go').onpointerdown=e=>e.preventDefault();$('undo').onclick=$('undoB').onclick=undoLast;
+$('many').oninput=e=>{const t=$('many');if(!e.isComposing&&/^insert/.test(e.inputType||'')&&t.selectionStart===t.value.length&&/(^|\D)([789]\d\d|[0-6]\d{3})$/.test(half(t.value)))t.value+=' ';drawBulk()};
+$('goB').onclick=()=>submitBulk('ok');$('goD').onclick=()=>submitBulk('d');
+$('mB').onclick=()=>{bulk=true;save();drawBulk()};$('mS').onclick=()=>{bulk=false;save();drawBulk();drawEntry()};
+$('auto').checked=auto;$('auto').onchange=e=>{auto=e.target.checked;save()};
 $('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').oninput=e=>{staff=e.target.value.trim();save();render()};
 $('bNext').onclick=nextPaper;
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
 document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
-$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
+$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;$('bView').onclick=()=>{view=phone()?'sheet':'big';save();fit()};
 addEventListener('resize',()=>{if(page==='pSheet')fit()});addEventListener('online',sync);addEventListener('hashchange',()=>{readLink();sync()});
 function tick(){const t=today();if(t!==lastDay){if($('date').value===lastDay)$('date').value=t;$('date').max=t;lastDay=t;render()}if(document.visibilityState==='visible')sync()}
 document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
