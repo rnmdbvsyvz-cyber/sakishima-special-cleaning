@@ -67,17 +67,13 @@ h2{font-size:16px;margin:20px 0 8px}
 #odd .note{margin:10px 0 0}
 .next{width:100%;min-height:54px;margin-top:16px;font-weight:700;border:2px solid var(--navy);color:var(--navy)}
 .muted{color:var(--sub);font-size:14px}
+.hint{font-size:13px;margin:0 0 8px}
+@media(max-width:700px){#wrap{margin:0 -10px}}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .lg{display:inline-flex;align-items:center;gap:5px;font-size:13px}.lg i{width:16px;height:16px;border:1px solid #333;display:inline-block}
 .day{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .day h3{margin:0 0 8px;font-size:15px}
-.wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;-webkit-overflow-scrolling:touch}
-.fl{background:#fff;border:2px solid #44525f;border-radius:8px;overflow:hidden;margin-bottom:14px}
-.fl h3{margin:0;padding:6px 10px;background:var(--navy);color:#fff;font-size:15px;display:flex;justify-content:space-between}
-.fl div{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:#6b7884}
-.fl button{border:0;border-radius:0;background:#fff;min-height:50px;padding:2px 0;font-size:15px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
-.fl button small{display:block;font-size:12px;min-height:15px}
-.fl .done{background:#a9e2bf}.fl .dup{background:#c4161c;color:#fff}.fl i{background:#fff}
+.wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;-webkit-overflow-scrolling:touch}
 /* 用紙 */
 #sheet{width:198mm;color:#000;font-size:2.3mm;line-height:1.15;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 #sheet h4{text-align:center;font-size:4mm;font-weight:500;margin:0 0 1.5mm}
@@ -86,11 +82,12 @@ h2{font-size:16px;margin:20px 0 8px}
 #sheet td,#sheet th{border:var(--bw,.25mm) solid #000;text-align:center;padding:0;font-weight:400;overflow:hidden}
 .grid{width:154mm}.grid tr{height:5.25mm}
 .grid .top{height:6.5mm;font-size:2.7mm}
-.grid .n{color:#222;cursor:pointer}
-.grid .v{font-size:2.6mm;font-weight:700;cursor:pointer;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
-.grid .done{background:#c4ecd2}
+.grid .n{color:#000;cursor:pointer;font-size:2.75mm;font-weight:500;font-family:"Helvetica Neue",Arial,Roboto,sans-serif}
+.grid td[rowspan]{font-size:3mm;font-weight:600}
+.grid .v{font-size:3.1mm;font-weight:700;cursor:pointer;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.grid .done{background:#8fdcae}
 .grid .dup{background:#e02027;color:#fff;font-weight:700}
-.grid .v.dup{font-size:1.85mm;line-height:1}
+.grid .v.dup{font-size:2.2mm;line-height:1}
 .side{width:41mm;display:flex;flex-direction:column;justify-content:space-between}
 .side table{width:100%}.wk tr{height:6.4mm}.fin td{background:#ffefc6}
 .msgbox{border:var(--bw,.25mm) solid #000;height:85mm;display:flex;flex-direction:column}
@@ -114,9 +111,9 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 #toast button{background:transparent;color:#fff;border-color:#fff;min-height:40px;white-space:nowrap}
 @page{size:A4 portrait;margin:5mm 6mm}
 @media print{
- body{background:#fff}header,nav,.tools,.note,#toast,dialog,#pIn,#pHist{display:none!important}
+ body{background:#fff}header,nav,.tools,.hint,.note,#toast,dialog,#pIn,#pHist{display:none!important}
  #pSheet{display:block!important}main{max-width:none;padding:0;margin:0}.wrap{border:0;padding:0;overflow:visible}
- #sheet{zoom:1!important;--bw:.25mm!important}#big{display:none!important}#wrap{display:block!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #sheet{zoom:1!important;--bw:.25mm!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -149,9 +146,9 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
   <button class="next" id="bNext">次の紙へ</button><datalist id="names"></datalist>
  </div></section>
  <section id="pSheet" hidden>
-  <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bView"></button><button id="bZoom">拡大</button>
-   <span class="lg"><i style="background:#c4ecd2"></i>実施済み</span><span class="lg"><i style="background:#e02027"></i>ダブり</span><span class="lg"><i style="background:#fff"></i>未実施</span></div>
-  <div id="big"></div><div class="wrap" id="wrap"><div id="sheet"></div></div>
+  <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bZoom">拡大</button>
+   <span class="lg"><i style="background:#8fdcae"></i>実施済み</span><span class="lg"><i style="background:#e02027"></i>ダブり</span><span class="lg"><i style="background:#fff"></i>未実施</span></div>
+  <p class="muted hint" id="hint">表を押すと、その場所が大きくなります。</p><div class="wrap" id="wrap"><div id="sheet"></div></div>
  </section>
  <section id="pHist" hidden><div class="tools"><button id="bCsv">CSVで保存</button></div><div id="hist"></div></section>
 </main>
@@ -171,10 +168,10 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMon
 const today=()=>ymd(new Date()),md=s=>`${+s.slice(5,7)}/${+s.slice(8,10)}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let st=load('state',{records:{},rounds:{}}),dirty=load('dirty',{}),mine=load('mine',{}),rev=load('rev',0),cfg=load('cfg',null);
-let sel=load('sel',null),auto=load('auto',true),last=null,bulk=load('bulk',true),view=load('view',null),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
+let sel=load('sel',null),auto=load('auto',true),last=null,bulk=load('bulk',true),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
 
 function save(){
- try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,auto,bulk,view}))localStorage.setItem(P+k,JSON.stringify(v))}
+ try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,auto,bulk}))localStorage.setItem(P+k,JSON.stringify(v))}
  catch(e){alert('この端末に保存できませんでした。空き容量やプライベートブラウズの設定を確認してください。')}
 }
 // スタッフ用リンク（#s=...）から同期設定を読む
@@ -331,28 +328,20 @@ function drawSheet(rd,m,done){
  let g=`<colgroup><col style="width:9mm">${'<col>'.repeat(18)}<col style="width:14mm"></colgroup>
  <tr class="top"><td colspan="9">全客室</td><td colspan="11">${rd.start.replace(/-/g,'/')} ～ ${rd.end.replace(/-/g,'/')}</td></tr>
  <tr class="top"><td colspan="9">③-1 客室メンテナンス清掃【年8回】</td><td colspan="5">清掃責任者：${esc(rd.leader)}</td><td colspan="6">ホテル責任者：${esc(rd.hotel)}　㊞</td></tr>`;
- for(const[f,n]of FLOORS){const R=n>18?2:1;let fd=0;for(let i=1;i<=n;i++)if(m[f*100+i])fd++;
-  for(let k=0;k<R;k++){let a='',b='';
+ for(const[f,n]of FLOORS){const R=n>18?2:1;for(let k=0;k<R;k++){let a='',b='';
    for(let i=1;i<=18;i++){const x=k*18+i;if(x>n){a+='<td></td>';b+='<td></td>';continue}const r=f*100+x;
     a+=`<td class="n${c(r)}" data-room="${r}">${r}</td>`;
     b+=`<td class="v${c(r)}" data-room="${r}">${(m[r]||[]).slice(0,2).map(q=>md(q.date)).join('<br>')}${(m[r]||[]).length>2?'…':''}</td>`}
-   g+=`<tr>${k?'':`<td rowspan="${R*2}">${f}F</td>`}${a}${k?'':`<td rowspan="${R*2}">${n}部屋<br><br>済 ${fd}</td>`}</tr><tr>${b}</tr>`}}
+   g+=`<tr>${k?'':`<td rowspan="${R*2}">${f}F</td>`}${a}${k?'':`<td rowspan="${R*2}">${n}部屋</td>`}</tr><tr>${b}</tr>`}}
  const w=[new Set,new Set,new Set,new Set],s=new Date(rd.start+'T00:00');
  for(const[r,a]of Object.entries(m)){const d=Math.round((new Date(a[0].date+'T00:00')-s)/864e5);w[Math.max(0,Math.min(3,Math.floor(d/7)))].add(r)}
  const wk=['1週目','2週目','3週目','4週目','最終'].map((t,i)=>`<tr class="${i>3?'fin':''}"><td>${t}</td><td>${esc((rd.weeks||[])[i])}</td><td>${i>3?done:w[i].size||''}</td><td style="color:#999">${i>3?'':'印'}</td></tr>`).join('');
  $('sheet').innerHTML=`<h4>${HOTEL}</h4><div class="cols"><table class="grid">${g}</table><div class="side"><div><table class="wk"><tr style="height:13mm"><td></td><td>責任者</td><td>部屋数</td><td>ホテル<br>確認印</td></tr>${wk}</table>※週1回確認</div>
- <div class="msgbox"><b>伝達事項</b><p data-memo>${esc(rd.memo)}</p></div><table class="tot"><tr><td>合計部屋数</td><td style="background:#ffefc6">${ROOMS.size}部屋</td></tr><tr><td>実施済み</td><td>${done}部屋</td></tr></table></div></div>
+ <div class="msgbox"><b>伝達事項</b><p data-memo>${esc(rd.memo)}</p></div><table class="tot"><tr><td>合計部屋数</td><td style="background:#ffefc6">${ROOMS.size}部屋</td></tr></table></div></div>
  <table class="items"><tr><td>③-1</td><td>客室メンテナンス清掃【年8回】</td></tr>${ITEMS.map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td></tr>`).join('')}</table>`;
- drawBig(m);fit();
+ fit();
 }
-function drawBig(m){
- $('big').innerHTML=FLOORS.map(([f,n])=>{let h='',k=0;
-  for(let i=1;i<=n;i++){const r=f*100+i,a=m[r];if(a)k++;h+=`<button data-room="${r}" class="${a?a.length>1?'dup':'done':''}">${r}<small>${a&&a.length>1?'⚠':''}${a?[...new Set(a.map(q=>md(q.date)))].join('・'):''}</small></button>`}
-  for(let i=n;i%6;i++)h+='<i></i>';
-  return`<section class="fl"><h3><span>${f}F</span><span>済 ${k}室</span></h3><div>${h}</div></section>`}).join('');
-}
-const phone=()=>(view??(innerWidth<700?'big':'sheet'))==='big';
-function fit(){const p=phone();$('big').hidden=!p;$('wrap').hidden=p;$('bZoom').hidden=p;$('bView').textContent=p?'用紙の形で見る':'大きい表で見る';if(p)return;const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-16,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(1/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('bZoom').textContent=big?'全体を表示':'拡大'}
+function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-8,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(1/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('hint').hidden=big||parseFloat(s.style.zoom)>=.8;$('bZoom').textContent=big?'全体を表示':'拡大'}
 function go(p){page=p;for(const x of['pIn','pSheet','pHist'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));render()}
 let tt;function toast(t,b,f){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>`;if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{e.hidden=true;f()};e.append(x)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,b?6000:3500)}
 function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(f&&f(b.dataset.a,d)===false)return;if(d.innerHTML===h||d.contains(b))d.close()});d.showModal()}
@@ -439,7 +428,15 @@ $('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').o
 $('bNext').onclick=nextPaper;
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
 document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
-$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;$('bView').onclick=()=>{view=phone()?'sheet':'big';save();fit()};
+$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
+// 縮小表示のときは、表を押した場所を中心に拡大する
+$('wrap').addEventListener('click',e=>{
+ const s=$('sheet');if(big||parseFloat(s.style.zoom)>=.8)return;e.stopPropagation();
+ const a=s.getBoundingClientRect(),x=(e.clientX-a.left)/a.width,y=(e.clientY-a.top)/a.height;
+ big=true;fit();const b=s.getBoundingClientRect(),w=$('wrap');
+ w.scrollLeft=x*b.width-w.clientWidth/2;scrollTo(0,scrollY+b.top+y*b.height-innerHeight/2);
+},true);
+
 addEventListener('resize',()=>{if(page==='pSheet')fit()});addEventListener('online',sync);addEventListener('hashchange',()=>{readLink();sync()});
 function tick(){const t=today();if(t!==lastDay){if($('date').value===lastDay)$('date').value=t;$('date').max=t;lastDay=t;render()}if(document.visibilityState==='visible')sync()}
 document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
