@@ -103,6 +103,10 @@ dialog .f{margin-bottom:10px}
 dialog .b{display:grid;gap:8px;margin-top:14px}
 dialog .p{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
 .danger{color:var(--ng);border-color:var(--ng)}
+dialog.help details{border-top:1px solid #d5dbe3}dialog.help summary{padding:13px 0;font-weight:700;font-size:16px;cursor:pointer}
+dialog.help ol,dialog.help ul{margin:0 0 14px;padding-left:1.4em;line-height:1.7}dialog.help li{margin-bottom:5px}
+@media(max-width:390px){header button{padding-left:8px;padding-right:8px}header h1{white-space:nowrap}}
+@media(max-width:350px){header h1{font-size:14px}header button{padding-left:5px;padding-right:5px;font-size:12px}}
 dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 .alarm h2{font-size:30px;margin:4px 0}.alarm .r{font-size:60px;font-weight:800;line-height:1.1}
 .alarm .who{background:#fff;color:#8d0e13;border-radius:10px;padding:10px;font-weight:700;margin-top:10px;font-size:18px}
@@ -119,7 +123,7 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 </head>
 <body>
 <header><div class="hin">
- <div class="hrow"><h1>特別清掃 記録</h1><div><button id="bRound"></button> <button id="bSet">設定</button></div></div>
+ <div class="hrow"><h1>特別清掃 記録</h1><div><button id="bRound"></button> <button id="bSet">設定</button> <button id="bHelp">使い方</button></div></div>
  <div class="prog"><span id="cnt"></span><span id="syncS" role="status"></span></div>
 </div></header>
 <nav><div role="tablist">
@@ -157,7 +161,7 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 <dialog id="dlg"></dialog>
 <script>
 'use strict';
-const VERSION='2027-01-01-9';
+const VERSION='2027-01-01-10';
 const HOTEL='リブマックスさきしまコスモタワーホテル';
 // 階ごとの部屋数。10〜17FはPDF、7〜9Fはスプレッドシートの各階タブに基づく
 const FLOORS=[[17,11],[16,36],[15,36],[14,36],[13,36],[12,36],[11,36],[10,36],[9,36],[8,28],[7,36]];
@@ -394,6 +398,18 @@ function roundForm(r){
   put('rounds',x);sel=id;dropAuto();save();render();sync()});
 }
 function dropAuto(){for(const r of Object.values(st.rounds))if(r.auto&&Object.keys(st.rounds).length>1)delete st.rounds[r.id]}
+function help(){
+ const q=(t,h,o)=>`<details${o?' open':''}><summary>${t}</summary>${h}</details>`;
+ dlg(`<h2>使い方</h2><p class="muted">清掃員さんの紙を見ながら、部屋番号を入力するアプリです。見たいところを押すと開きます。</p>`+
+ q('紙を入力する','<ol><li>「入力」を開きます。</li><li>「紙の日付」と「清掃した人」を入れます。</li><li>部屋番号を続けて打ちます。番号は自動で区切られます。</li><li>「まとめて記録する」を押します。一覧表に自動で入ります。</li><li>別の人の紙は、「清掃した人」の名前を書き換えてから入力します。</li></ol>',1)+
+ q('色の意味','<ul><li><b>緑</b>：入力中は「記録できる部屋」、一覧表では「実施済みの部屋」です。</li><li><b>赤</b>：ダブりです。前に記録した日と人が出ます。紙を確認してください。</li><li><b>黄</b>：部屋番号がないなど、打ち間違いの可能性があります。</li></ul>')+
+ q('間違いを直す・消す','<ol><li>入力画面・一覧表・履歴で、部屋番号を押します。</li><li>部屋番号・日付・清掃した人を直して「直して保存」を押します。</li><li>消すときは「この記録を消す」を押します。</li></ol>')+
+ q('一覧表を見る・印刷する','<ul><li>報告書と同じ形の表です。スマホでは、表を押すとその場所が大きくなります。</li><li>大きくしてから部屋を押すと、記録を直せます。</li><li>「印刷・PDF保存」で、A4の用紙1枚に出せます。</li></ul>')+
+ q('新しい期間を始める','<ol><li>右上の日付のボタンを押します。</li><li>「＋ 新しい期間を始める」を押し、開始日と終了日を入れます。</li><li>表が空の状態から始まります。前の期間の記録は残ります。</li></ol><p class="muted">責任者の名前と伝達事項も、日付のボタンから入れられます。</p>')+
+ q('ほかの責任者と一緒に使う','<ol><li>右上が「共有中」の端末で「設定」を押します。</li><li>「ほかの責任者に送る」を押し、LINEなどで送ります。</li><li>相手がリンクを開き、右上が「共有中」になれば完了です。</li></ol><p class="muted">リンクを知っている人は誰でも入力できます。責任者だけに送ってください。</p>')+
+ q('右上の文字の意味','<ul><li><b>共有中</b>：ほかの責任者とつながっています。</li><li><b>この端末のみ</b>：つながっていません。ほかの人とのダブりは分かりません。</li><li><b>未送信</b>：電波が悪いときに出ます。記録は端末に残り、つながると自動で送ります。</li><li><b>合言葉エラー</b>：新しいリンクを送ってもらってください。</li></ul>')+
+ '<div class="b"><button class="p" data-a="x">閉じる</button></div>',null,'help');$('dlg').scrollTop=0;
+}
 function settings(){
  dlg(`<h2>設定</h2><p class="muted">${cfg?'「ほかの責任者に送る」を押してLINEなどで送ると、相手は開くだけで同じ記録を使えます。リンクを知っている人は誰でも入力できるので、責任者だけに送ってください。':'今はこの端末だけに保存されます。ほかの責任者の入力とのダブりも見つけるには、共有の設定が必要です。手順はGitHubの「SETUP.md」にあります。'}</p>
  <div class="f"><label>ウェブアプリのURL<input id="cU" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg?.url)}"></label></div>
@@ -439,7 +455,7 @@ $('auto').checked=auto;$('auto').onchange=e=>{auto=e.target.checked;save()};
 $('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').onfocus=e=>e.target.select();$('staff').oninput=e=>{staff=e.target.value.trim();last=null;save();render()};
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
 document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
-$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
+$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bHelp').onclick=help;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
 // 縮小表示のときは、表を押した場所を中心に拡大する
 $('wrap').addEventListener('click',e=>{
  const s=$('sheet');if(big||parseFloat(s.style.zoom)>=.8)return;e.stopPropagation();
