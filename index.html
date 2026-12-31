@@ -39,16 +39,16 @@ main{max-width:900px;margin:auto;padding:12px 12px calc(30px + env(safe-area-ins
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 label{font-size:13px;color:var(--sub);display:block;font-weight:600}
 input,textarea{width:100%;min-height:46px;border:1px solid #aab6c1;border-radius:10px;padding:6px 10px;background:#fff;font-size:16px}
-.disp{background:#fff;border:3px solid var(--line);border-radius:14px;text-align:center;padding:6px 8px 10px;min-height:122px}
-.disp .num{font-size:52px;font-weight:800;line-height:1.2;letter-spacing:.06em;font-variant-numeric:tabular-nums}
-.disp .num.empty{color:#a6b1bb;font-size:24px;letter-spacing:0;line-height:2.6}
-.disp .msg{font-weight:700;font-size:16px;min-height:24px}
+.disp{background:#fff;border:3px solid var(--line);border-radius:14px;text-align:center;padding:6px 8px;margin-bottom:10px}
+#room{border:0;background:transparent;text-align:center;font-size:44px;font-weight:800;letter-spacing:.06em;min-height:64px;padding:0;color:inherit;font-variant-numeric:tabular-nums}
+#room::placeholder{font-size:20px;letter-spacing:0;color:#6b7884}
+.disp:focus-within{border-color:#3c8dde}#room:focus-visible{outline:0}
+.disp.dup label{color:#fff}
+.disp .msg{font-weight:700;font-size:16px;min-height:44px;display:flex;justify-content:center;align-items:center;gap:10px}
+.auto{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}.auto input{width:22px;height:22px;min-height:0}
 .disp.ok{border-color:var(--ok);background:var(--okbg)}.disp.ok .msg{color:var(--ok)}
 .disp.dup{border-color:var(--ng);background:var(--ng);color:#fff}
 .disp.bad{border-color:#c98a00;background:#fff4d1}
-.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.keys button{min-height:58px;font-size:26px;font-weight:700}
-.keys .s{font-size:16px;color:var(--sub)}
 .go{width:100%;min-height:62px;font-size:20px;font-weight:800;background:var(--ok);color:#fff;border-color:var(--ok)}
 .go:disabled{background:#c3ccd4;border-color:#c3ccd4;color:#fff;cursor:default}
 .go.dup{background:var(--ng);border-color:var(--ng)}
@@ -124,9 +124,10 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
  <div id="notes"></div>
  <section id="pIn"><div class="entry">
   <div class="meta"><label>紙の日付<input type="date" id="date"></label><label>清掃した人<input id="staff" list="names" maxlength="20" autocomplete="off" placeholder="例：山田"></label></div>
-  <div class="disp" id="disp" aria-live="assertive"><div class="num" id="num"></div><div class="msg" id="msg"></div></div>
-  <div class="keys" id="keys"></div>
+  <div class="disp" id="disp"><label for="room">部屋番号</label><input id="room" type="tel" inputmode="numeric" enterkeyhint="done" maxlength="4" autocomplete="off" placeholder="ここを押して入力">
+   <div class="msg"><span id="msg" role="status"></span><button id="undo" hidden>取り消す</button></div></div>
   <button class="go" id="go">記録する</button>
+  <label class="auto"><input type="checkbox" id="auto">番号がそろったら自動で記録する</label>
   <h2 id="dayT"></h2>
   <div class="chk" id="chk"><label for="pc">紙に書いてある部屋の数</label><input id="pc" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：12"><b id="chkM" role="status"></b></div>
   <div id="odd"></div>
@@ -157,10 +158,10 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMon
 const today=()=>ymd(new Date()),md=s=>`${+s.slice(5,7)}/${+s.slice(8,10)}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let st=load('state',{records:{},rounds:{}}),dirty=load('dirty',{}),mine=load('mine',{}),rev=load('rev',0),cfg=load('cfg',null);
-let sel=load('sel',null),counts=load('counts',{}),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
+let sel=load('sel',null),counts=load('counts',{}),auto=load('auto',true),last=null,staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
 
 function save(){
- try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,counts}))localStorage.setItem(P+k,JSON.stringify(v))}
+ try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,counts,auto}))localStorage.setItem(P+k,JSON.stringify(v))}
  catch(e){alert('この端末に保存できませんでした。空き容量やプライベートブラウズの設定を確認してください。')}
 }
 // スタッフ用リンク（#s=...）から同期設定を読む
@@ -197,14 +198,16 @@ function judge(){
 }
 function drawEntry(){
  const j=judge(),d=$('disp');d.className='disp '+(j.k==='ok'||j.k==='dup'||j.k==='bad'?j.k:'');
- $('num').textContent=buf||'部屋番号を入力';$('num').classList.toggle('empty',!buf);
- $('msg').textContent={empty:'',typing:'',ok:'✓ まだ実施していません',bad:'この部屋番号はありません',dup:''}[j.k]||(j.a?`⚠ ダブり！ ${j.a.map(r=>md(r.date)+' '+r.staff).join('、')} 実施済み`:'');
- $('go').disabled=!(j.k==='ok'||j.k==='dup');$('go').className='go'+(j.k==='dup'?' dup':'');$('go').textContent=j.k==='dup'?'ダブりを確認':'記録する';
+ if($('room').value!==buf)$('room').value=buf;
+ $('msg').textContent={empty:last?`✓ ${last.room} を記録しました`:'',typing:'',ok:'✓ まだ実施していません',bad:'この部屋番号はありません',dup:''}[j.k]||(j.a?`⚠ ダブり！ ${j.a.map(r=>md(r.date)+' '+r.staff).join('、')} 実施済み`:'');
+ $('go').disabled=!(j.k==='ok'||j.k==='dup');$('go').className='go'+(j.k==='dup'?' dup':'');$('go').textContent=j.k==='dup'?'ダブりを確認':'記録する';$('undo').hidden=!(j.k==='empty'&&last);
 }
-function key(k){
- if(k==='C')buf='';else if(k==='B')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;
- drawEntry();if(judge().k==='dup'&&k!=='B')buzz(true);
+const digits=v=>v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'');
+function typed(){
+ const old=buf;buf=digits($('room').value).slice(0,4);drawEntry();if(buf===old)return;
+ const k=judge().k;if(auto&&(k==='ok'||k==='dup'))submit();else if(k==='dup')buzz(true);
 }
+function undoLast(){const x=last;if(!x)return;last=null;x.deleted=true;put('records',x);render();sync();toast(`${x.room} を取り消しました`);$('room').focus()}
 let ac;function buzz(ng){
  try{navigator.vibrate?.(ng?[200,80,200]:40)}catch{}
  try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();[0,ng?.22:null].forEach(t=>{if(t===null)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ng?330:880;o.type=ng?'square':'sine';g.gain.value=.08;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+(ng?.16:.08))})}catch{}
@@ -221,7 +224,7 @@ function record(room,date){
  const r=st.rounds[sel];if(r.auto)put('rounds',r);
  const x={id:uid(),round:sel,room,date,staff,at:new Date().toISOString(),deleted:false};
  mine[x.id]=1;put('records',x);buf='';render();buzz(false);
- toast(`${room} を記録しました`,'取り消す',()=>{x.deleted=true;put('records',x);render();sync();toast(`${room} を取り消しました`)});
+ last=x;drawEntry();$('room').focus();
  sync();
 }
 function why(list){
@@ -233,7 +236,7 @@ function alarm(room,list,force){
  buzz(true);
  dlg(`<h2>⚠ ダブり</h2><div class="r">${esc(room)}</div><div class="who">${list.map(r=>`${md(r.date)}　${esc(r.staff)}`).join('<br>')}<br>実施済みです</div>${force?`<p>${why(list)}</p>`:'<p>ほかの責任者の入力と重なりました。紙を確認してください。</p>'}
  <div class="b"><button data-a="no" autofocus>${force?'記録しない':'閉じる'}</button>${force?'<button class="weak" data-a="yes">ダブりのまま記録する</button>':''}</div>`,
- a=>{if(a==='yes')force();else{if(force)buf='';render()}},'alarm');
+ a=>{if(a==='yes')force();else{if(force){buf='';last=null}render()}if(page==='pIn')setTimeout(()=>$('room').focus(),0)},'alarm');
 }
 // ---- 表示 ----
 function render(){
@@ -274,7 +277,7 @@ function nextPaper(){
  const {L,n,d}=check();
  if(L.length&&!n&&!confirm('紙の部屋の数がまだ入っていません。数を確かめずに次の紙へ進みますか？'))return;
  if(d&&!confirm(`紙の数と合っていません（入力${L.length}室・紙${n}室）。このまま次の紙へ進みますか？`))return;
- staff='';buf='';$('staff').value='';save();render();scrollTo(0,0);$('staff').focus();
+ staff='';buf='';last=null;$('staff').value='';save();render();scrollTo(0,0);$('staff').focus();
 }
 const chips=(L,m)=>L.map(r=>`<button data-room="${r.room}" class="${m[r.room].length>1?'d':''}">${m[r.room].length>1?'⚠ ':''}${r.room}</button>`).join('');
 function drawSheet(rd,m,done){
@@ -302,7 +305,7 @@ let tt;function toast(t,b,f){const e=$('toast');e.innerHTML=`<span>${esc(t)}</sp
 function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(f&&f(b.dataset.a,d)===false)return;if(d.innerHTML===h||d.contains(b))d.close()});d.showModal()}
 function roomInfo(room){
  const a=byRoom()[room];
- if(!a){buf=String(room);go('pIn');scrollTo(0,0);return}
+ if(!a){go('pIn');scrollTo(0,0);$('room').value=room;buf=String(room);drawEntry();return}
  dlg(`<h2>${a.length>1?'⚠ ダブり　':''}${esc(room)}</h2>${a.map(r=>`<div class="hrow f"><span>${md(r.date)}　${esc(r.staff)}</span><span><button data-a="fix:${esc(r.id)}">番号を直す</button> <button class="danger" data-a="${esc(r.id)}">消す</button></span></div>`).join('')}<div class="b"><button data-a="x">閉じる</button></div>`,
  id=>{if(id.startsWith('fix:'))return fixRoom(st.records[id.slice(4)]);const r=st.records[id];if(!r)return;if(!confirm(`${room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync()});
 }
@@ -372,12 +375,11 @@ function csv(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`特別清掃_${st.rounds[sel].start}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 // ---- 起動 ----
-$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','B'].map(k=>`<button data-k="${k}" class="${/\d/.test(k)?'':'s'}">${k==='C'?'クリア':k==='B'?'1字消す':k}</button>`).join('');
-$('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-addEventListener('keydown',e=>{if(page!=='pIn'||$('dlg').open||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
- if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('B');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')submit()});
+$('room').oninput=e=>{if(!e.isComposing)typed()};$('room').addEventListener('compositionend',typed);
+$('room').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
+$('go').onpointerdown=e=>e.preventDefault();$('undo').onclick=undoLast;$('auto').checked=auto;$('auto').onchange=e=>{auto=e.target.checked;save()};
 $('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').oninput=e=>{staff=e.target.value.trim();save();render()};
-$('pc').oninput=e=>{const v=e.target.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'');e.target.value=v;if(+v)counts[pkey()]=+v;else delete counts[pkey()];save();render()};$('bNext').onclick=nextPaper;
+$('pc').oninput=e=>{const v=digits(e.target.value);e.target.value=v;if(+v)counts[pkey()]=+v;else delete counts[pkey()];save();render()};$('bNext').onclick=nextPaper;
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
 document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
 $('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
