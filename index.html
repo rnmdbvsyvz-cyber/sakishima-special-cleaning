@@ -56,6 +56,14 @@ h2{font-size:16px;margin:20px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{font-weight:700;font-variant-numeric:tabular-nums;background:var(--okbg);border-color:#8fcfab}
 .chips button.d{background:var(--ng);border-color:var(--ng);color:#fff}
+.chk{display:grid;grid-template-columns:1fr 90px;gap:4px 10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.chk input{text-align:center;font-weight:700;font-size:20px}.chk b{grid-column:1/-1}.chk b:empty{display:none}
+.chk.ok{border-color:var(--ok);background:var(--okbg)}.chk.ok b{color:var(--ok)}
+.chk.ng{border-color:var(--ng);background:var(--ngbg)}.chk.ng b{color:#8d0e13}
+.chips small{font-weight:400;opacity:.75;margin-right:4px}
+.chips button.q{background:#fff4d1;border-color:#c98a00}
+#odd .note{margin:10px 0 0}
+.next{width:100%;min-height:54px;margin-top:16px;font-weight:700;border:2px solid var(--navy);color:var(--navy)}
 .muted{color:var(--sub);font-size:14px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .lg{display:inline-flex;align-items:center;gap:5px;font-size:13px}.lg i{width:16px;height:16px;border:1px solid #333;display:inline-block}
@@ -115,11 +123,16 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 <main>
  <div id="notes"></div>
  <section id="pIn"><div class="entry">
-  <div class="meta"><label>清掃した日<input type="date" id="date"></label><label>名前<input id="staff" maxlength="20" autocomplete="off" placeholder="例：山田"></label></div>
+  <div class="meta"><label>紙の日付<input type="date" id="date"></label><label>清掃した人<input id="staff" list="names" maxlength="20" autocomplete="off" placeholder="例：山田"></label></div>
   <div class="disp" id="disp" aria-live="assertive"><div class="num" id="num"></div><div class="msg" id="msg"></div></div>
   <div class="keys" id="keys"></div>
   <button class="go" id="go">記録する</button>
-  <h2 id="dayT"></h2><div class="chips" id="dayL"></div>
+  <h2 id="dayT"></h2>
+  <div class="chk" id="chk"><label for="pc">紙に書いてある部屋の数</label><input id="pc" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="例：12"><b id="chkM" role="status"></b></div>
+  <div id="odd"></div>
+  <p class="muted" id="ordT">入力した順です。紙と見比べてください。番号を押すと直せます。</p>
+  <div class="chips" id="dayL"></div>
+  <button class="next" id="bNext">次の紙へ</button><datalist id="names"></datalist>
  </div></section>
  <section id="pSheet" hidden>
   <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bZoom">拡大</button>
@@ -144,10 +157,10 @@ const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMon
 const today=()=>ymd(new Date()),md=s=>`${+s.slice(5,7)}/${+s.slice(8,10)}`;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let st=load('state',{records:{},rounds:{}}),dirty=load('dirty',{}),mine=load('mine',{}),rev=load('rev',0),cfg=load('cfg',null);
-let sel=load('sel',null),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
+let sel=load('sel',null),counts=load('counts',{}),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
 
 function save(){
- try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff}))localStorage.setItem(P+k,JSON.stringify(v))}
+ try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff,counts}))localStorage.setItem(P+k,JSON.stringify(v))}
  catch(e){alert('この端末に保存できませんでした。空き容量やプライベートブラウズの設定を確認してください。')}
 }
 // スタッフ用リンク（#s=...）から同期設定を読む
@@ -198,7 +211,7 @@ let ac;function buzz(ng){
 }
 function submit(){
  const j=judge();if(j.k!=='ok'&&j.k!=='dup')return;
- staff=$('staff').value.trim();if(!staff){toast('先に名前を入力してください');$('staff').focus();return}
+ staff=$('staff').value.trim();if(!staff){toast('先に「清掃した人」を入力してください');$('staff').focus();return}
  const date=$('date').value;if(!date){toast('清掃した日を選んでください');return}
  if(date>today()){toast('未来の日付は記録できません');return}
  if(j.k==='dup')return alarm(buf,j.a,()=>record(buf,date));
@@ -211,10 +224,15 @@ function record(room,date){
  toast(`${room} を記録しました`,'取り消す',()=>{x.deleted=true;put('records',x);render();sync();toast(`${room} を取り消しました`)});
  sync();
 }
+function why(list){
+ const d=$('date').value,same=list.find(r=>r.date===d&&r.staff===staff);
+ if(!same)return'別の紙ですでに記録されています。部屋番号の打ち間違いか、紙の書き間違いを確認してください。';
+ return mine[same.id]?'この紙で同じ番号が2回目です。打ち間違いか、紙に2回書かれていないか確認してください。':'同じ日・同じ人の記録です。ほかの責任者が同じ紙を入力していないか確認してください。';
+}
 function alarm(room,list,force){
  buzz(true);
- dlg(`<h2>⚠ ダブり</h2><div class="r">${esc(room)}</div><div class="who">${list.map(r=>`${md(r.date)}　${esc(r.staff)}`).join('<br>')}<br>実施済みです</div>
- <div class="b"><button data-a="no" autofocus>${force?'記録しない':'閉じる'}</button>${force?'<button class="weak" data-a="yes">それでも記録する</button>':''}</div>`,
+ dlg(`<h2>⚠ ダブり</h2><div class="r">${esc(room)}</div><div class="who">${list.map(r=>`${md(r.date)}　${esc(r.staff)}`).join('<br>')}<br>実施済みです</div>${force?`<p>${why(list)}</p>`:'<p>ほかの責任者の入力と重なりました。紙を確認してください。</p>'}
+ <div class="b"><button data-a="no" autofocus>${force?'記録しない':'閉じる'}</button>${force?'<button class="weak" data-a="yes">ダブりのまま記録する</button>':''}</div>`,
  a=>{if(a==='yes')force();else{if(force)buf='';render()}},'alarm');
 }
 // ---- 表示 ----
@@ -231,12 +249,32 @@ function render(){
  if(syncState==='key'&&cfg)n+='<div class="note red">共有の合言葉が違います。管理者から新しいリンクを受け取ってください。</div>';
  $('notes').innerHTML=n;const nb=$('notes').querySelector('[data-new]');if(nb)nb.onclick=()=>roundForm();
  drawEntry();
- const day=$('date').value||today(),L=recs().filter(r=>r.date===day).sort((a,b)=>a.at<b.at?1:-1);
- $('dayT').textContent=`${md(day)} の記録　${new Set(L.map(r=>r.room)).size}室`;
- $('dayL').innerHTML=chips(L,m)||'<span class="muted">まだ記録がありません</span>';
+ drawPaper(m);
  if(page==='pSheet')drawSheet(rd,m,done);
  if(page==='pHist'){const g={};recs().forEach(r=>(g[r.date]??=[]).push(r));
   $('hist').innerHTML=Object.keys(g).sort().reverse().map(d=>`<div class="day"><h3>${md(d)}　${new Set(g[d].map(r=>r.room)).size}室</h3><div class="chips">${chips(g[d].sort((a,b)=>a.room-b.room),m)}</div></div>`).join('')||'<p class="muted">この期間の記録はまだありません。</p>'}
+}
+const pkey=()=>sel+'|'+$('date').value+'|'+staff;
+const paper=()=>recs().filter(r=>r.date===$('date').value&&r.staff===staff).sort((a,b)=>a.at<b.at?-1:1);
+function check(){const L=paper(),n=+counts[pkey()]||0;return{L,n,d:n?L.length-n:0}}
+function drawPaper(m){
+ const {L,n,d}=check(),day=$('date').value||today();
+ $('dayT').textContent=staff?`この紙：${md(day)}　${staff}　${L.length}室`:'この紙の入力';
+ if(document.activeElement!==$('pc'))$('pc').value=n||'';
+ $('chk').className='chk'+(!n?'':d?' ng':' ok');
+ $('chkM').textContent=!n?'':d===0?'✓ 紙の数と合っています':d<0?`あと${-d}室足りません（入力${L.length}室・紙${n}室）`:`⚠ ${d}室多いです（入力${L.length}室・紙${n}室）`;
+ const f={};L.forEach(r=>{const k=Math.floor(r.room/100);f[k]=(f[k]||0)+1});
+ const lone=Object.values(f).some(c=>c>=3)?L.filter(r=>f[Math.floor(r.room/100)]===1).map(r=>r.room):[];
+ $('odd').innerHTML=lone.length?`<div class="note">1室だけ階が違います：<b>${lone.join('、')}</b><br>打ち間違いでないか、紙を確認してください。</div>`:'';
+ $('ordT').hidden=!L.length;
+ $('dayL').innerHTML=L.map((r,i)=>{const x=m[r.room].length>1;return`<button data-room="${r.room}" class="${x?'d':lone.includes(r.room)?'q':''}"><small>${i+1}.</small>${x?'⚠ ':''}${r.room}</button>`}).join('')||'<span class="muted">まだ入力がありません</span>';
+ $('names').innerHTML=[...new Set(Object.values(st.records).filter(r=>!r.deleted).map(r=>r.staff))].sort().map(v=>`<option value="${esc(v)}">`).join('');
+}
+function nextPaper(){
+ const {L,n,d}=check();
+ if(L.length&&!n&&!confirm('紙の部屋の数がまだ入っていません。数を確かめずに次の紙へ進みますか？'))return;
+ if(d&&!confirm(`紙の数と合っていません（入力${L.length}室・紙${n}室）。このまま次の紙へ進みますか？`))return;
+ staff='';buf='';$('staff').value='';save();render();scrollTo(0,0);$('staff').focus();
 }
 const chips=(L,m)=>L.map(r=>`<button data-room="${r.room}" class="${m[r.room].length>1?'d':''}">${m[r.room].length>1?'⚠ ':''}${r.room}</button>`).join('');
 function drawSheet(rd,m,done){
@@ -265,8 +303,20 @@ function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.
 function roomInfo(room){
  const a=byRoom()[room];
  if(!a){buf=String(room);go('pIn');scrollTo(0,0);return}
- dlg(`<h2>${a.length>1?'⚠ ダブり　':''}${esc(room)}</h2>${a.map(r=>`<div class="hrow f"><span>${md(r.date)}　${esc(r.staff)}</span><button class="danger" data-a="${esc(r.id)}">この記録を消す</button></div>`).join('')}<div class="b"><button data-a="x">閉じる</button></div>`,
- id=>{const r=st.records[id];if(!r)return;if(!confirm(`${room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync()});
+ dlg(`<h2>${a.length>1?'⚠ ダブり　':''}${esc(room)}</h2>${a.map(r=>`<div class="hrow f"><span>${md(r.date)}　${esc(r.staff)}</span><span><button data-a="fix:${esc(r.id)}">番号を直す</button> <button class="danger" data-a="${esc(r.id)}">消す</button></span></div>`).join('')}<div class="b"><button data-a="x">閉じる</button></div>`,
+ id=>{if(id.startsWith('fix:'))return fixRoom(st.records[id.slice(4)]);const r=st.records[id];if(!r)return;if(!confirm(`${room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync()});
+}
+function fixRoom(r){
+ const v=(prompt(`${r.room} の正しい部屋番号を入れてください`,r.room)||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).trim();
+ if(!v||v===r.room)return false;
+ if(!ROOMS.has(v)){alert(`${v} という部屋はありません`);return false}
+ const a=byRoom()[v];if(a&&!confirm(`⚠ ダブり：${v} は ${a.map(x=>md(x.date)+' '+x.staff).join('、')} が実施済みです。それでも直しますか？`))return false;
+ const o=r.room;r.room=v;put('records',r);render();sync();toast(`${o} を ${v} に直しました`);
+}
+async function share(){
+ const url=staffLink();
+ if(navigator.share)try{await navigator.share({title:'特別清掃 記録',text:'特別清掃の入力アプリです。開くとそのまま使えます。',url});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);toast('リンクをコピーしました。LINEなどに貼り付けて送ってください')}catch{prompt('このリンクをコピーして送ってください',url)}
 }
 // ---- 期間・設定 ----
 function pickRound(){
@@ -288,12 +338,12 @@ function roundForm(r){
 }
 function dropAuto(){for(const r of Object.values(st.rounds))if(r.auto&&Object.keys(st.rounds).length>1)delete st.rounds[r.id]}
 function settings(){
- dlg(`<h2>設定</h2><p class="muted">${cfg?'スプレッドシートと共有中です。スタッフには「スタッフ用リンク」を送ってください。リンクを知っている人は誰でも記録できます。':'今はこの端末だけに保存されます。ほかのスマホとのダブりも見つけるには、共有の設定が必要です。手順はGitHubの「SETUP.md」にあります。'}</p>
+ dlg(`<h2>設定</h2><p class="muted">${cfg?'「ほかの責任者に送る」を押してLINEなどで送ると、相手は開くだけで同じ記録を使えます。リンクを知っている人は誰でも入力できるので、責任者だけに送ってください。':'今はこの端末だけに保存されます。ほかの責任者の入力とのダブりも見つけるには、共有の設定が必要です。手順はGitHubの「SETUP.md」にあります。'}</p>
  <div class="f"><label>ウェブアプリのURL<input id="cU" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg?.url)}"></label></div>
  <div class="f"><label>合言葉<input id="cK" autocomplete="off" value="${esc(cfg?.key)}"></label></div>
- <div class="b"><button class="p" data-a="ok">保存して接続</button>${cfg?'<button data-a="link">スタッフ用リンクをコピー</button><button class="danger" data-a="off">共有をやめる（この端末）</button>':''}<button data-a="x">閉じる</button></div>`,
+ <div class="b"><button class="p" data-a="ok">保存して接続</button>${cfg?'<button class="p" data-a="link">ほかの責任者に送る</button><button class="danger" data-a="off">共有をやめる（この端末）</button>':''}<button data-a="x">閉じる</button></div>`,
  a=>{if(a==='ok'){const url=$('cU').value.trim(),key=$('cK').value.trim();if(!validUrl(url)||!key){alert('URLと合言葉を確認してください');return false}setCfg({url,key});syncState='';render();sync()}
-  if(a==='link'){const l=staffLink();(navigator.clipboard?.writeText(l)||Promise.reject()).then(()=>toast('リンクをコピーしました')).catch(()=>prompt('このリンクをコピーしてください',l))}
+  if(a==='link')share();
   if(a==='off'){if(!confirm('この端末の共有をやめますか？'))return false;cfg=null;history.replaceState(null,'',location.pathname);save();render()}});
 }
 // ---- 同期 ----
@@ -318,7 +368,7 @@ async function sync(){
 }
 function csv(){
  const safe=s=>{s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},m=byRoom();
- const L=[['日付','部屋番号','名前','ダブり']];recs().sort((a,b)=>a.date===b.date?a.room-b.room:a.date<b.date?-1:1).forEach(r=>L.push([r.date,r.room,r.staff,m[r.room].length>1?'ダブり':'']));
+ const L=[['日付','部屋番号','清掃した人','ダブり']];recs().sort((a,b)=>a.date===b.date?a.room-b.room:a.date<b.date?-1:1).forEach(r=>L.push([r.date,r.room,r.staff,m[r.room].length>1?'ダブり':'']));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`特別清掃_${st.rounds[sel].start}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 // ---- 起動 ----
@@ -326,7 +376,8 @@ $('keys').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','B'].map(k=>`<b
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
 addEventListener('keydown',e=>{if(page!=='pIn'||$('dlg').open||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
  if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('B');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')submit()});
-$('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').oninput=e=>{staff=e.target.value.trim();save()};
+$('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').oninput=e=>{staff=e.target.value.trim();save();render()};
+$('pc').oninput=e=>{const v=e.target.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'');e.target.value=v;if(+v)counts[pkey()]=+v;else delete counts[pkey()];save();render()};$('bNext').onclick=nextPaper;
 document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
 document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
 $('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
