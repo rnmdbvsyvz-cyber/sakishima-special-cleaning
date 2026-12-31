@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="特別清掃">
+<meta name="theme-color" content="#17324d">
+<title>特別清掃 記録｜さきしまコスモタワー</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{--navy:#17324d;--ink:#1b2733;--sub:#5a6875;--line:#d3dae1;--bg:#eef2f5;--ok:#137a46;--okbg:#d8f2e2;--ng:#c4161c;--ngbg:#ffd9d9}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;font-size:16px;line-height:1.5}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:44px;padding:6px 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3c8dde;outline-offset:1px}
+[hidden]{display:none!important}
+header{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.hin{max-width:900px;margin:auto}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:17px;margin:0}
+header button{background:transparent;color:#fff;border-color:#ffffff66;min-height:36px;font-size:13px;white-space:nowrap}
+.prog{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:14px}
+.bar{flex:1;height:8px;background:#ffffff33;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#5ad08f}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav div{max-width:900px;margin:auto;display:flex}
+nav button{flex:1;border:0;border-radius:0;border-bottom:4px solid transparent;min-height:50px;font-weight:700;color:var(--sub);padding:4px}
+nav button[aria-selected=true]{color:var(--navy);border-color:var(--navy)}
+main{max-width:900px;margin:auto;padding:12px 12px calc(30px + env(safe-area-inset-bottom))}
+.note{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;background:#fff4d1;border:1px solid #e5c866}
+.note.red{background:var(--ngbg);border:2px solid var(--ng);color:#8d0e13;font-weight:700}
+.note button{min-height:36px;margin-top:6px}
+.entry{max-width:460px;margin:auto}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+label{font-size:13px;color:var(--sub);display:block;font-weight:600}
+input,textarea{width:100%;min-height:46px;border:1px solid #aab6c1;border-radius:10px;padding:6px 10px;background:#fff;font-size:16px}
+.disp{background:#fff;border:3px solid var(--line);border-radius:14px;text-align:center;padding:6px 8px 10px;min-height:122px}
+.disp .num{font-size:52px;font-weight:800;line-height:1.2;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.disp .num.empty{color:#a6b1bb;font-size:24px;letter-spacing:0;line-height:2.6}
+.disp .msg{font-weight:700;font-size:16px;min-height:24px}
+.disp.ok{border-color:var(--ok);background:var(--okbg)}.disp.ok .msg{color:var(--ok)}
+.disp.dup{border-color:var(--ng);background:var(--ng);color:#fff}
+.disp.bad{border-color:#c98a00;background:#fff4d1}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.keys button{min-height:58px;font-size:26px;font-weight:700}
+.keys .s{font-size:16px;color:var(--sub)}
+.go{width:100%;min-height:62px;font-size:20px;font-weight:800;background:var(--ok);color:#fff;border-color:var(--ok)}
+.go:disabled{background:#c3ccd4;border-color:#c3ccd4;color:#fff;cursor:default}
+.go.dup{background:var(--ng);border-color:var(--ng)}
+h2{font-size:16px;margin:20px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-weight:700;font-variant-numeric:tabular-nums;background:var(--okbg);border-color:#8fcfab}
+.chips button.d{background:var(--ng);border-color:var(--ng);color:#fff}
+.muted{color:var(--sub);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:5px;font-size:13px}.lg i{width:16px;height:16px;border:1px solid #333;display:inline-block}
+.day{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.day h3{margin:0 0 8px;font-size:15px}
+.wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;-webkit-overflow-scrolling:touch}
+/* 用紙 */
+#sheet{width:198mm;color:#000;font-size:2.3mm;line-height:1.15;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+#sheet h4{text-align:center;font-size:4mm;font-weight:500;margin:0 0 1.5mm}
+.cols{display:flex;gap:3mm}
+#sheet table{border-collapse:collapse;table-layout:fixed}
+#sheet td,#sheet th{border:.25mm solid #000;text-align:center;padding:0;font-weight:400;overflow:hidden}
+.grid{width:154mm}.grid tr{height:5.25mm}
+.grid .top{height:6.5mm;font-size:2.7mm}
+.grid .n{color:#222;cursor:pointer}
+.grid .v{font-size:2.6mm;font-weight:700;cursor:pointer;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.grid .done{background:#c4ecd2}
+.grid .dup{background:#e02027;color:#fff;font-weight:700}
+.grid .v.dup{font-size:1.85mm;line-height:1}
+.side{width:41mm;display:flex;flex-direction:column;justify-content:space-between}
+.side table{width:100%}.wk tr{height:6.4mm}.fin td{background:#ffefc6}
+.msgbox{border:.25mm solid #000;height:85mm;display:flex;flex-direction:column}
+.msgbox b{background:#dfeeda;border-bottom:.25mm solid #000;text-align:center;font-weight:400;padding:1.4mm;font-size:2.8mm}
+.msgbox p{margin:0;padding:2mm;white-space:pre-wrap;overflow-wrap:anywhere;font-size:2.8mm;line-height:1.5;flex:1;overflow:hidden;cursor:pointer}
+.tot td{height:9mm;font-size:2.8mm}
+.items{width:198mm;margin-top:3mm}.items td{height:4.4mm;text-align:left!important;padding:0 1mm!important;font-size:2.6mm}
+.items td:first-child{width:9mm;text-align:center!important;background:#dfeeda}.items tr:first-child td{background:#92d050}
+dialog{border:0;border-radius:16px;padding:18px;width:min(430px,calc(100vw - 24px));max-height:92vh;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 10px;font-size:19px}
+dialog .f{margin-bottom:10px}
+dialog .b{display:grid;gap:8px;margin-top:14px}
+dialog .p{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700}
+.danger{color:var(--ng);border-color:var(--ng)}
+dialog.alarm{background:var(--ng);color:#fff;text-align:center}
+.alarm h2{font-size:30px;margin:4px 0}.alarm .r{font-size:60px;font-weight:800;line-height:1.1}
+.alarm .who{background:#fff;color:#8d0e13;border-radius:10px;padding:10px;font-weight:700;margin-top:10px;font-size:18px}
+.alarm button{min-height:54px;font-weight:700;color:var(--ink)}.alarm .weak{background:transparent;color:#fff;border-color:#fff}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:440px;margin:auto;background:#17324d;color:#fff;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:9;font-weight:700}
+#toast button{background:transparent;color:#fff;border-color:#fff;min-height:40px;white-space:nowrap}
+@page{size:A4 portrait;margin:5mm 6mm}
+@media print{
+ body{background:#fff}header,nav,.tools,.note,#toast,dialog,#pIn,#pHist{display:none!important}
+ #pSheet{display:block!important}main{max-width:none;padding:0;margin:0}.wrap{border:0;padding:0;overflow:visible}
+ #sheet{zoom:1!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header><div class="hin">
+ <div class="hrow"><h1>特別清掃 記録</h1><div><button id="bRound"></button> <button id="bSet">設定</button></div></div>
+ <div class="prog"><span id="cnt"></span><div class="bar"><i id="barI"></i></div><span id="syncS" role="status"></span></div>
+</div></header>
+<nav><div role="tablist">
+ <button role="tab" data-p="pIn">入力</button><button role="tab" data-p="pSheet">一覧表</button><button role="tab" data-p="pHist">履歴</button>
+</div></nav>
+<main>
+ <div id="notes"></div>
+ <section id="pIn"><div class="entry">
+  <div class="meta"><label>清掃した日<input type="date" id="date"></label><label>名前<input id="staff" maxlength="20" autocomplete="off" placeholder="例：山田"></label></div>
+  <div class="disp" id="disp" aria-live="assertive"><div class="num" id="num"></div><div class="msg" id="msg"></div></div>
+  <div class="keys" id="keys"></div>
+  <button class="go" id="go">記録する</button>
+  <h2 id="dayT"></h2><div class="chips" id="dayL"></div>
+ </div></section>
+ <section id="pSheet" hidden>
+  <div class="tools"><button id="bPrint">印刷・PDF保存</button><button id="bZoom">拡大</button>
+   <span class="lg"><i style="background:#c4ecd2"></i>実施済み</span><span class="lg"><i style="background:#e02027"></i>ダブり</span><span class="lg"><i style="background:#fff"></i>未実施</span></div>
+  <div class="wrap" id="wrap"><div id="sheet"></div></div>
+ </section>
+ <section id="pHist" hidden><div class="tools"><button id="bCsv">CSVで保存</button></div><div id="hist"></div></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+const HOTEL='リブマックスさきしまコスモタワーホテル';
+// 階ごとの部屋数。10〜17FはPDF、7〜9Fはスプレッドシートの各階タブに基づく
+const FLOORS=[[17,11],[16,36],[15,36],[14,36],[13,36],[12,36],[11,36],[10,36],[9,36],[8,28],[7,36]];
+const ITEMS=['エアコンフィルター清掃（水洗い清掃）','電子レンジ重点清掃（通常清掃で取れない汚れ除去）','空気清浄機フィルター清掃（水洗い清掃）','TV裏、デスク裏清掃（通常清掃で取れない汚れTV裏除去）','窓清掃（内窓/さっし部分）','浴室床/排水口洗浄（排水口のブラッシング洗浄）','バスルーム天井換気口洗浄（ダクト口を取り外し水洗い洗浄）'];
+const ROOMS=new Set();FLOORS.forEach(([f,n])=>{for(let i=1;i<=n;i++)ROOMS.add(String(f*100+i))});
+const $=i=>document.getElementById(i),P='sakishima-sc:';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(P+k))??d}catch{return d}};
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date()),md=s=>`${+s.slice(5,7)}/${+s.slice(8,10)}`;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let st=load('state',{records:{},rounds:{}}),dirty=load('dirty',{}),mine=load('mine',{}),rev=load('rev',0),cfg=load('cfg',null);
+let sel=load('sel',null),staff=load('staff',''),buf='',page='pIn',big=false,busy=false,again=false,syncState='',lastDay=today();
+
+function save(){
+ try{for(const[k,v]of Object.entries({state:st,dirty,mine,rev,cfg,sel,staff}))localStorage.setItem(P+k,JSON.stringify(v))}
+ catch(e){alert('この端末に保存できませんでした。空き容量やプライベートブラウズの設定を確認してください。')}
+}
+// スタッフ用リンク（#s=...）から同期設定を読む
+function readLink(){
+ const m=location.hash.match(/^#s=([\w-]+)$/);if(!m)return;
+ try{const c=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));if(validUrl(c.u)&&c.k)setCfg({url:c.u,key:c.k})}catch{}
+}
+const validUrl=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||'');
+const staffLink=()=>location.href.split('#')[0]+'#s='+btoa(unescape(encodeURIComponent(JSON.stringify({u:cfg.url,k:cfg.key})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function setCfg(c){
+ if(cfg&&c&&cfg.url===c.url&&cfg.key===c.key)return;
+ cfg=c;rev=0;
+ if(c)for(const t of['records','rounds'])for(const x of Object.values(st[t]))if(!x.auto)dirty[t+':'+x.id]=1;
+ save();
+}
+function rounds(){return Object.values(st.rounds).filter(r=>!r.deleted).sort((a,b)=>a.start<b.start?1:-1)}
+function ensureRound(){
+ let rs=rounds();
+ if(!rs.length){const d=new Date(),s=ymd(new Date(d.getFullYear(),d.getMonth(),1)),e=ymd(new Date(d.getFullYear(),d.getMonth()+1,0));
+  st.rounds['r'+s]={id:'r'+s,start:s,end:e,leader:'',hotel:'',memo:'',weeks:['','','','',''],ts:0,auto:true};rs=rounds()}
+ if(!rs.some(r=>r.id===sel)){const t=today();sel=(rs.find(r=>r.start<=t&&t<=r.end)||rs[0]).id}
+ return st.rounds[sel];
+}
+const recs=()=>Object.values(st.records).filter(r=>!r.deleted&&r.round===sel);
+function byRoom(){const m={};for(const r of recs())(m[r.room]??=[]).push(r);for(const a of Object.values(m))a.sort((x,y)=>(x.date+x.at)<(y.date+y.at)?-1:1);return m}
+function put(t,x){x.ts=Math.max(Date.now(),(x.ts||0)+1);delete x.auto;st[t][x.id]=x;dirty[t+':'+x.id]=1;save()}
+
+// ---- 入力 ----
+function judge(){
+ if(!buf)return{k:'empty'};
+ if(ROOMS.has(buf)){const a=byRoom()[buf];return a?{k:'dup',a}:{k:'ok'}}
+ if([...ROOMS].some(r=>r.startsWith(buf)))return{k:'typing'};
+ return{k:'bad'};
+}
+function drawEntry(){
+ const j=judge(),d=$('disp');d.className='disp '+(j.k==='ok'||j.k==='dup'||j.k==='bad'?j.k:'');
+ $('num').textContent=buf||'部屋番号を入力';$('num').classList.toggle('empty',!buf);
+ $('msg').textContent={empty:'',typing:'',ok:'✓ まだ実施していません',bad:'この部屋番号はありません',dup:''}[j.k]||(j.a?`⚠ ダブり！ ${j.a.map(r=>md(r.date)+' '+r.staff).join('、')} 実施済み`:'');
+ $('go').disabled=!(j.k==='ok'||j.k==='dup');$('go').className='go'+(j.k==='dup'?' dup':'');$('go').textContent=j.k==='dup'?'ダブりを確認':'記録する';
+}
+function key(k){
+ if(k==='C')buf='';else if(k==='B')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;
+ drawEntry();if(judge().k==='dup'&&k!=='B')buzz(true);
+}
+let ac;function buzz(ng){
+ try{navigator.vibrate?.(ng?[200,80,200]:40)}catch{}
+ try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();[0,ng?.22:null].forEach(t=>{if(t===null)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ng?330:880;o.type=ng?'square':'sine';g.gain.value=.08;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+(ng?.16:.08))})}catch{}
+}
+function submit(){
+ const j=judge();if(j.k!=='ok'&&j.k!=='dup')return;
+ staff=$('staff').value.trim();if(!staff){toast('先に名前を入力してください');$('staff').focus();return}
+ const date=$('date').value;if(!date){toast('清掃した日を選んでください');return}
+ if(date>today()){toast('未来の日付は記録できません');return}
+ if(j.k==='dup')return alarm(buf,j.a,()=>record(buf,date));
+ record(buf,date);
+}
+function record(room,date){
+ const r=st.rounds[sel];if(r.auto)put('rounds',r);
+ const x={id:uid(),round:sel,room,date,staff,at:new Date().toISOString(),deleted:false};
+ mine[x.id]=1;put('records',x);buf='';render();buzz(false);
+ toast(`${room} を記録しました`,'取り消す',()=>{x.deleted=true;put('records',x);render();sync();toast(`${room} を取り消しました`)});
+ sync();
+}
+function alarm(room,list,force){
+ buzz(true);
+ dlg(`<h2>⚠ ダブり</h2><div class="r">${esc(room)}</div><div class="who">${list.map(r=>`${md(r.date)}　${esc(r.staff)}`).join('<br>')}<br>実施済みです</div>
+ <div class="b"><button data-a="no" autofocus>${force?'記録しない':'閉じる'}</button>${force?'<button class="weak" data-a="yes">それでも記録する</button>':''}</div>`,
+ a=>{if(a==='yes')force();else{if(force)buf='';render()}},'alarm');
+}
+// ---- 表示 ----
+function render(){
+ const rd=ensureRound(),m=byRoom(),done=Object.keys(m).length,dups=Object.keys(m).filter(k=>m[k].length>1).sort((a,b)=>a-b);
+ $('bRound').textContent=`${md(rd.start)}〜${md(rd.end)}`;$('bRound').setAttribute('aria-label','実施期間を変更');
+ $('cnt').textContent=`${done} / ${ROOMS.size}室`;$('barI').style.width=done/ROOMS.size*100+'%';
+ const pend=Object.keys(dirty).length;
+ $('syncS').textContent=!cfg?'この端末のみ':syncState==='err'?`未送信${pend||''}`:syncState==='key'?'合言葉エラー':pend||busy&&!rev?'同期中':'共有中';
+ let n='';
+ if(dups.length)n+=`<div class="note red">⚠ ダブりが${dups.length}室あります：${dups.join('、')}</div>`;
+ if(today()>rd.end)n+=`<div class="note">この期間は終了しています。<br><button data-new>新しい期間を始める</button></div>`;
+ if(syncState==='err'&&cfg)n+='<div class="note">通信できていません。記録はこの端末に保存済みで、つながると自動で送信します。</div>';
+ if(syncState==='key'&&cfg)n+='<div class="note red">共有の合言葉が違います。管理者から新しいリンクを受け取ってください。</div>';
+ $('notes').innerHTML=n;const nb=$('notes').querySelector('[data-new]');if(nb)nb.onclick=()=>roundForm();
+ drawEntry();
+ const day=$('date').value||today(),L=recs().filter(r=>r.date===day).sort((a,b)=>a.at<b.at?1:-1);
+ $('dayT').textContent=`${md(day)} の記録　${new Set(L.map(r=>r.room)).size}室`;
+ $('dayL').innerHTML=chips(L,m)||'<span class="muted">まだ記録がありません</span>';
+ if(page==='pSheet')drawSheet(rd,m,done);
+ if(page==='pHist'){const g={};recs().forEach(r=>(g[r.date]??=[]).push(r));
+  $('hist').innerHTML=Object.keys(g).sort().reverse().map(d=>`<div class="day"><h3>${md(d)}　${new Set(g[d].map(r=>r.room)).size}室</h3><div class="chips">${chips(g[d].sort((a,b)=>a.room-b.room),m)}</div></div>`).join('')||'<p class="muted">この期間の記録はまだありません。</p>'}
+}
+const chips=(L,m)=>L.map(r=>`<button data-room="${r.room}" class="${m[r.room].length>1?'d':''}">${m[r.room].length>1?'⚠ ':''}${r.room}</button>`).join('');
+function drawSheet(rd,m,done){
+ const c=(r)=>{const a=m[r];return a?(a.length>1?' dup':' done'):''};
+ let g=`<colgroup><col style="width:9mm">${'<col>'.repeat(18)}<col style="width:14mm"></colgroup>
+ <tr class="top"><td colspan="9">全客室</td><td colspan="11">${rd.start.replace(/-/g,'/')} ～ ${rd.end.replace(/-/g,'/')}</td></tr>
+ <tr class="top"><td colspan="9">③-1 客室メンテナンス清掃【年8回】</td><td colspan="5">清掃責任者：${esc(rd.leader)}</td><td colspan="6">ホテル責任者：${esc(rd.hotel)}　㊞</td></tr>`;
+ for(const[f,n]of FLOORS){const R=n>18?2:1;let fd=0;for(let i=1;i<=n;i++)if(m[f*100+i])fd++;
+  for(let k=0;k<R;k++){let a='',b='';
+   for(let i=1;i<=18;i++){const x=k*18+i;if(x>n){a+='<td></td>';b+='<td></td>';continue}const r=f*100+x;
+    a+=`<td class="n${c(r)}" data-room="${r}">${r}</td>`;
+    b+=`<td class="v${c(r)}" data-room="${r}">${(m[r]||[]).slice(0,2).map(q=>md(q.date)).join('<br>')}${(m[r]||[]).length>2?'…':''}</td>`}
+   g+=`<tr>${k?'':`<td rowspan="${R*2}">${f}F</td>`}${a}${k?'':`<td rowspan="${R*2}">${n}部屋<br><br>済 ${fd}</td>`}</tr><tr>${b}</tr>`}}
+ const w=[new Set,new Set,new Set,new Set],s=new Date(rd.start+'T00:00');
+ for(const[r,a]of Object.entries(m)){const d=Math.round((new Date(a[0].date+'T00:00')-s)/864e5);w[Math.max(0,Math.min(3,Math.floor(d/7)))].add(r)}
+ const wk=['1週目','2週目','3週目','4週目','最終'].map((t,i)=>`<tr class="${i>3?'fin':''}"><td>${t}</td><td>${esc((rd.weeks||[])[i])}</td><td>${i>3?done:w[i].size||''}</td><td style="color:#999">${i>3?'':'印'}</td></tr>`).join('');
+ $('sheet').innerHTML=`<h4>${HOTEL}</h4><div class="cols"><table class="grid">${g}</table><div class="side"><div><table class="wk"><tr style="height:13mm"><td></td><td>責任者</td><td>部屋数</td><td>ホテル<br>確認印</td></tr>${wk}</table>※週1回確認</div>
+ <div class="msgbox"><b>伝達事項</b><p data-memo>${esc(rd.memo)}</p></div><table class="tot"><tr><td>合計部屋数</td><td style="background:#ffefc6">${ROOMS.size}部屋</td></tr><tr><td>実施済み</td><td>${done}部屋</td></tr></table></div></div>
+ <table class="items"><tr><td>③-1</td><td>客室メンテナンス清掃【年8回】</td></tr>${ITEMS.map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td></tr>`).join('')}</table>`;
+ fit();
+}
+function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-16,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);$('bZoom').textContent=big?'全体を表示':'拡大'}
+function go(p){page=p;for(const x of['pIn','pSheet','pHist'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));render()}
+let tt;function toast(t,b,f){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>`;if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{e.hidden=true;f()};e.append(x)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,b?6000:3500)}
+function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(f&&f(b.dataset.a,d)===false)return;if(d.innerHTML===h||d.contains(b))d.close()});d.showModal()}
+function roomInfo(room){
+ const a=byRoom()[room];
+ if(!a){buf=String(room);go('pIn');scrollTo(0,0);return}
+ dlg(`<h2>${a.length>1?'⚠ ダブり　':''}${esc(room)}</h2>${a.map(r=>`<div class="hrow f"><span>${md(r.date)}　${esc(r.staff)}</span><button class="danger" data-a="${esc(r.id)}">この記録を消す</button></div>`).join('')}<div class="b"><button data-a="x">閉じる</button></div>`,
+ id=>{const r=st.records[id];if(!r)return;if(!confirm(`${room}（${md(r.date)} ${r.staff}）の記録を消しますか？`))return false;r.deleted=true;put('records',r);render();sync()});
+}
+// ---- 期間・設定 ----
+function pickRound(){
+ dlg(`<h2>実施期間</h2><div class="b">${rounds().map(r=>`<button data-a="${esc(r.id)}" class="${r.id===sel?'p':''}">${r.start.replace(/-/g,'/')}〜${md(r.end)}</button>`).join('')}<button data-a="edit">この期間の日付・責任者・伝達事項を編集</button><button data-a="new">＋ 新しい期間を始める</button><button data-a="x">閉じる</button></div>`,
+ a=>{if(a==='edit'){roundForm(st.rounds[sel]);return false}if(a==='new'){roundForm();return false}if(st.rounds[a]){sel=a;save();render()}});
+}
+function roundForm(r){
+ const t=new Date(),e=new Date(t.getFullYear(),t.getMonth()+1,0),v=r||{start:today(),end:ymd(e),leader:'',hotel:'',memo:'',weeks:[]};
+ dlg(`<h2>${r?'期間の編集':'新しい期間を始める'}</h2>${r?'':'<p class="muted">表が空の状態から始まります。前の期間の記録は残ります。</p>'}
+ <div class="meta"><label>開始日<input type="date" id="fS" value="${v.start}"></label><label>終了日<input type="date" id="fE" value="${v.end}"></label></div>
+ <div class="meta"><label>清掃責任者<input id="fL" maxlength="20" value="${esc(v.leader)}"></label><label>ホテル責任者<input id="fH" maxlength="20" value="${esc(v.hotel)}"></label></div>
+ ${r?`<div class="meta">${['1週目','2週目','3週目','4週目','最終'].map((w,i)=>`<label>${w} 責任者<input id="fW${i}" maxlength="10" value="${esc((v.weeks||[])[i])}"></label>`).join('')}</div>`:''}
+ <label>伝達事項<textarea id="fM" rows="4" maxlength="600">${esc(v.memo)}</textarea></label>
+ <div class="b"><button class="p" data-a="ok">${r?'保存':'始める'}</button><button data-a="x">やめる</button></div>`,
+ a=>{if(a!=='ok')return;const s=$('fS').value,en=$('fE').value;if(!s||!en||s>en){alert('開始日と終了日を確認してください');return false}
+  const id=r?r.id:'r'+s;if(!r&&st.rounds[id]&&!st.rounds[id].auto){alert('同じ開始日の期間がすでにあります');return false}
+  const x={...(r||{}),id,start:s,end:en,leader:$('fL').value.trim(),hotel:$('fH').value.trim(),memo:$('fM').value,weeks:r?[0,1,2,3,4].map(i=>$('fW'+i).value.trim()):['','','','','']};
+  put('rounds',x);sel=id;dropAuto();save();render();sync()});
+}
+function dropAuto(){for(const r of Object.values(st.rounds))if(r.auto&&Object.keys(st.rounds).length>1)delete st.rounds[r.id]}
+function settings(){
+ dlg(`<h2>設定</h2><p class="muted">${cfg?'スプレッドシートと共有中です。スタッフには「スタッフ用リンク」を送ってください。リンクを知っている人は誰でも記録できます。':'今はこの端末だけに保存されます。ほかのスマホとのダブりも見つけるには、共有の設定が必要です。手順はGitHubの「SETUP.md」にあります。'}</p>
+ <div class="f"><label>ウェブアプリのURL<input id="cU" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg?.url)}"></label></div>
+ <div class="f"><label>合言葉<input id="cK" autocomplete="off" value="${esc(cfg?.key)}"></label></div>
+ <div class="b"><button class="p" data-a="ok">保存して接続</button>${cfg?'<button data-a="link">スタッフ用リンクをコピー</button><button class="danger" data-a="off">共有をやめる（この端末）</button>':''}<button data-a="x">閉じる</button></div>`,
+ a=>{if(a==='ok'){const url=$('cU').value.trim(),key=$('cK').value.trim();if(!validUrl(url)||!key){alert('URLと合言葉を確認してください');return false}setCfg({url,key});syncState='';render();sync()}
+  if(a==='link'){const l=staffLink();(navigator.clipboard?.writeText(l)||Promise.reject()).then(()=>toast('リンクをコピーしました')).catch(()=>prompt('このリンクをコピーしてください',l))}
+  if(a==='off'){if(!confirm('この端末の共有をやめますか？'))return false;cfg=null;history.replaceState(null,'',location.pathname);save();render()}});
+}
+// ---- 同期 ----
+async function sync(){
+ if(!cfg)return;if(busy){again=true;return}busy=true;const c=cfg;
+ const out={records:[],rounds:[]},sent={};
+ for(const k of Object.keys(dirty).slice(0,300)){const i=k.indexOf(':'),t=k.slice(0,i),x=st[t][k.slice(i+1)];if(x){out[t].push(x);sent[k]=x.ts}else delete dirty[k]}
+ try{
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),25000);
+  const res=await fetch(c.url,{method:'POST',body:JSON.stringify({key:c.key,since:rev,...out}),signal:ctl.signal});clearTimeout(to);
+  const d=await res.json();if(cfg!==c)return;
+  if(d.error==='key'){syncState='key';return}if(!d.ok)throw Error(d.error);
+  const dup0=new Set(Object.entries(byRoom()).filter(([,a])=>a.length>1).map(([k])=>k));
+  for(const t of['records','rounds'])for(const x of d[t]){const o=st[t][x.id];if(!o||o.auto||x.ts>=o.ts)st[t][x.id]=x}
+  for(const k in sent){const i=k.indexOf(':'),x=st[k.slice(0,i)][k.slice(i+1)];if(!x||x.ts===sent[k]||!out[k.slice(0,i)].includes(x))delete dirty[k]}
+  rev=d.rev;dropAuto();syncState='ok';ensureRound();save();
+  const hit=Object.entries(byRoom()).find(([k,a])=>a.length>1&&!dup0.has(k)&&a.some(r=>mine[r.id])&&a.some(r=>!mine[r.id]));
+  if(hit&&!$('dlg').open)alarm(hit[0],hit[1]);
+  if(Object.keys(dirty).length)again=true;
+ }catch(e){syncState='err'}
+ finally{busy=false;if(document.activeElement?.id!=='date')render();if(again){again=false;setTimeout(sync,syncState==='err'?5000:0)}}
+}
+function csv(){
+ const safe=s=>{s=String(s);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},m=byRoom();
+ const L=[['日付','部屋番号','名前','ダブり']];recs().sort((a,b)=>a.date===b.date?a.room-b.room:a.date<b.date?-1:1).forEach(r=>L.push([r.date,r.room,r.staff,m[r.room].length>1?'ダブり':'']));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(safe).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`特別清掃_${st.rounds[sel].start}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+// ---- 起動 ----
+$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','C','0','B'].map(k=>`<button data-k="${k}" class="${/\d/.test(k)?'':'s'}">${k==='C'?'クリア':k==='B'?'1字消す':k}</button>`).join('');
+$('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
+addEventListener('keydown',e=>{if(page!=='pIn'||$('dlg').open||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('B');else if(e.key==='Enter'&&e.target.tagName!=='BUTTON')submit()});
+$('go').onclick=submit;$('date').value=today();$('date').max=today();$('date').onchange=render;$('staff').value=staff;$('staff').oninput=e=>{staff=e.target.value.trim();save()};
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.p)go(e.target.dataset.p)};
+document.querySelector('main').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)roomInfo(r.dataset.room);else if(e.target.closest('[data-memo]'))roundForm(st.rounds[sel])});
+$('bRound').onclick=pickRound;$('bSet').onclick=settings;$('bPrint').onclick=()=>print();$('bZoom').onclick=()=>{big=!big;fit()};$('bCsv').onclick=csv;
+addEventListener('resize',()=>{if(page==='pSheet')fit()});addEventListener('online',sync);addEventListener('hashchange',()=>{readLink();sync()});
+function tick(){const t=today();if(t!==lastDay){if($('date').value===lastDay)$('date').value=t;$('date').max=t;lastDay=t;render()}if(document.visibilityState==='visible')sync()}
+document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
+readLink();go('pIn');sync();
+</script>
+</body>
+</html>
