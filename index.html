@@ -78,8 +78,8 @@ h2{font-size:16px;margin:20px 0 8px}
 #sheet{width:198mm;color:#000;font-size:2.3mm;line-height:1.15;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 #sheet h4{text-align:center;font-size:4mm;font-weight:500;margin:0 0 1.5mm}
 .cols{display:flex;gap:3mm}
-#sheet table{border-collapse:collapse;table-layout:fixed}
-#sheet td,#sheet th{border:var(--bw,.25mm) solid #000;text-align:center;padding:0;font-weight:400;overflow:hidden}
+#sheet table{border-collapse:separate;border-spacing:0;table-layout:fixed;border:0 solid #000;border-width:var(--bw,.25mm) 0 0 var(--bw,.25mm)}
+#sheet td,#sheet th{border:0 solid #000;border-width:0 var(--bw,.25mm) var(--bw,.25mm) 0;background-clip:padding-box;text-align:center;padding:0;font-weight:400;overflow:hidden}
 .grid{width:154mm}.grid tr{height:5.25mm}
 .grid .top{height:6.5mm;font-size:2.7mm}
 .grid .n{color:#000;cursor:pointer;font-size:2.75mm;font-weight:500;font-family:"Helvetica Neue",Arial,Roboto,sans-serif}
@@ -126,6 +126,7 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
  <button role="tab" data-p="pIn">入力</button><button role="tab" data-p="pSheet">一覧表</button><button role="tab" data-p="pHist">履歴</button>
 </div></nav>
 <main>
+ <div class="note" id="upd" hidden>アプリが新しくなりました。<br><button id="bUpd">新しい画面にする</button></div>
  <div id="notes"></div>
  <section id="pIn"><div class="entry">
   <div class="meta"><label>紙の日付<input type="date" id="date"></label><label>清掃した人<input id="staff" list="names" maxlength="20" autocomplete="off" placeholder="例：山田"></label></div>
@@ -156,6 +157,7 @@ dialog.alarm{background:var(--ng);color:#fff;text-align:center}
 <dialog id="dlg"></dialog>
 <script>
 'use strict';
+const VERSION='2027-01-01-7';
 const HOTEL='リブマックスさきしまコスモタワーホテル';
 // 階ごとの部屋数。10〜17FはPDF、7〜9Fはスプレッドシートの各階タブに基づく
 const FLOORS=[[17,11],[16,36],[15,36],[14,36],[13,36],[12,36],[11,36],[10,36],[9,36],[8,28],[7,36]];
@@ -341,7 +343,7 @@ function drawSheet(rd,m,done){
  <table class="items"><tr><td>③-1</td><td>客室メンテナンス清掃【年8回】</td></tr>${ITEMS.map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td></tr>`).join('')}</table>`;
  fit();
 }
-function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-8,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(1/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('hint').hidden=big||parseFloat(s.style.zoom)>=.8;$('bZoom').textContent=big?'全体を表示':'拡大'}
+function fit(){const s=$('sheet');s.style.zoom=1;const w=$('wrap').clientWidth-8,r=w/s.offsetWidth;s.style.zoom=big?Math.max(1.25,r):Math.min(r,1.15);s.style.setProperty('--bw',`max(.25mm,${(1.4/parseFloat(s.style.zoom)).toFixed(2)}px)`);$('hint').hidden=big||parseFloat(s.style.zoom)>=.8;$('bZoom').textContent=big?'全体を表示':'拡大'}
 function go(p){page=p;for(const x of['pIn','pSheet','pHist'])$(x).hidden=x!==p;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));render()}
 let tt;function toast(t,b,f){const e=$('toast');e.innerHTML=`<span>${esc(t)}</span>`;if(b){const x=document.createElement('button');x.textContent=b;x.onclick=()=>{e.hidden=true;f()};e.append(x)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,b?6000:3500)}
 function dlg(h,f,cls=''){const d=$('dlg');if(d.open)d.close();d.className=cls;d.innerHTML=h;d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(f&&f(b.dataset.a,d)===false)return;if(d.innerHTML===h||d.contains(b))d.close()});d.showModal()}
@@ -440,7 +442,13 @@ $('wrap').addEventListener('click',e=>{
 addEventListener('resize',()=>{if(page==='pSheet')fit()});addEventListener('online',sync);addEventListener('hashchange',()=>{readLink();sync()});
 function tick(){const t=today();if(t!==lastDay){if($('date').value===lastDay)$('date').value=t;$('date').max=t;lastDay=t;render()}if(document.visibilityState==='visible')sync()}
 document.addEventListener('visibilitychange',tick);setInterval(tick,15000);
-readLink();go('pIn');sync();
+// 端末に古い画面が残っているときに知らせる
+async function checkVersion(){
+ try{const t=await(await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text(),v=(t.match(/const VERSION='([\w-]+)'/)||[])[1];
+  if(v&&v!==VERSION&&$('upd').hidden){$('upd').hidden=false;$('bUpd').onclick=()=>location.replace(location.pathname+'?v='+v+location.hash)}}catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
+readLink();go('pIn');sync();checkVersion();
 </script>
 </body>
 </html>
